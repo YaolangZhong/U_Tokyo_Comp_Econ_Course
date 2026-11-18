@@ -96,7 +96,7 @@
 
 - **Lab**
 
-    - Materials to be announced.
+    - [Lab 7 starter repository (GitHub)](https://github.com/YaolangZhong/course-repo-demo)
 
 - **Homework**
 
