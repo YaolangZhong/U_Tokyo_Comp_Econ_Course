@@ -91,8 +91,7 @@
 
 - **Lecture**
 
-    - [Supervised Learning](week_07/lecture/slides/pdf/Supervised_Learning.pdf)
-    - [Unsupervised Learning](week_07/lecture/slides/pdf/Unsupervised_Learning.pdf)
+    - [Euler Equations and Time Iteration](week_07/lecture/slides/pdf/Euler_Equations_and_Time_Iteration.pdf)
 
 - **Lab**
 
@@ -106,7 +105,7 @@
 
 - **Lecture**
 
-    - [Reinforcement Learning](week_08/lecture/slides/pdf/Reinforcement_Learning.pdf)
+    - Materials to be announced.
 
 - **Lab**
 
@@ -120,7 +119,7 @@
 
 - **Lecture**
 
-    - [Heterogeneous-Agent Models](week_09/lecture/slides/pdf/Heterogeneous_Agent_Models.pdf)
+    - Materials to be announced.
 
 - **Lab**
 
@@ -134,7 +133,7 @@
 
 - **Lecture**
 
-    - Methods Synthesis — materials to be announced.
+    - Materials to be announced.
 
 - **Lab**
 
@@ -148,7 +147,7 @@
 
 - **Lecture**
 
-    - ML Computational Literature — materials to be announced.
+    - Materials to be announced.
 
 - **Lab**
 
@@ -162,7 +161,7 @@
 
 - **Lecture**
 
-    - ML Computational Literature — materials to be announced.
+    - Materials to be announced.
 
 - **Lab**
 
@@ -176,7 +175,7 @@
 
 - **Lecture**
 
-    - ML Computational Literature — materials to be announced.
+    - Materials to be announced.
 
 - **Lab**
 
@@ -190,7 +189,7 @@
 
 - **Lecture**
 
-    - Course Session — materials to be announced.
+    - Materials to be announced.
 
 - **Lab**
 

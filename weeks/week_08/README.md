@@ -1,10 +1,10 @@
-# Week 8 (Dec 9): Reinforcement learning
+# Week 8 (Dec 9): To be announced
 
 [Open this week on the course website](https://yaolangzhong.github.io/U_Tokyo_Comp_Econ_Course/weeks/week_08/)
 
 - **Lecture**
 
-    - [Reinforcement Learning](lecture/slides/pdf/Reinforcement_Learning.pdf)
+    - Materials to be announced.
 
 - **Lab**
 

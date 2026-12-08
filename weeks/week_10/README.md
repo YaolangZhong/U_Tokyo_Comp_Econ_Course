@@ -1,10 +1,10 @@
-# Week 10 (Dec 23): Methods synthesis
+# Week 10 (Dec 23): To be announced
 
 [Open this week on the course website](https://yaolangzhong.github.io/U_Tokyo_Comp_Econ_Course/weeks/week_10/)
 
 - **Lecture**
 
-    - Methods Synthesis — materials to be announced.
+    - Materials to be announced.
 
 - **Lab**
 
