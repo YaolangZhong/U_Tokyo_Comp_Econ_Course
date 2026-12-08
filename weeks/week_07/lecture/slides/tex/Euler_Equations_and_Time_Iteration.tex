@@ -1,0 +1,439 @@
+% Canonical editable slide source.
+\newcommand{\CourseTemplatePath}{../../../../../templates/slides/}
+\input{\CourseTemplatePath course_preamble.tex}
+\title[Euler Equations and Time Iteration]{Lecture: Euler Equations and Time Iteration}
+\newcommand{\E}{\mathbb E}
+\setbeamertemplate{equation numbering}[default]
+\tikzset{flow/.style={-{Stealth[length=2mm]},draw=SessionCharcoal,line width=.8pt},
+  state/.style={draw=SessionTeal,fill=SessionTealLight,rounded corners=1mm,align=center,minimum height=11mm,inner sep=3mm},
+  secondary/.style={draw=SessionMuted,fill=SessionBlueGrayLight,rounded corners=1mm,align=center,minimum height=11mm,inner sep=3mm}}
+\begin{document}
+
+\makecoursetitle
+
+\begin{frame}{Lecture Overview}
+\begin{itemize}
+\item \textbf{Representative-Agent Consumption and Saving}
+  \begin{itemize}
+  \item Preferences, technology and equilibrium
+  \item The equivalent allocation problem as an MDP
+  \end{itemize}
+\item \textbf{Euler Equations and Time Iteration}
+  \begin{itemize}
+  \item Marginal trade-offs and the Euler equation
+  \item Policy updates and generic model conditions
+  \end{itemize}
+\item \textbf{Advanced: Incomplete Markets and Aiyagari}
+  \begin{itemize}
+  \item Income risk, borrowing constraints and heterogeneity
+  \item Stationary equilibrium and repeated household solutions
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{From Bellman Updates to Euler Equations}
+The \term{Bellman optimality equation}:
+\[
+V^*(s)=\max_{a\in\mathcal A(s)}
+\left\{R(s,a)+\beta\E\left[V^*(s')\mid s,a\right]\right\}.
+\]
+\begin{itemize}
+\item \textbf{So far:} we introduced VFI, PFI and GPI as general Bellman-based methods, without exploiting model-specific structure.
+\item \textbf{In economic models:} continuous choices and differentiable, concave objective functions provide structure we can exploit for efficiency.
+\item \textbf{Today:} use these features to derive \term{Euler equations} and update policies by \term{time iteration} (\href{https://doi.org/10.1080/07350015.1990.10509769}{Coleman, 1990}).
+\end{itemize}
+\medskip
+We begin with a representative-agent consumption--saving economy.
+\end{frame}
+
+\begin{frame}{Representative-Agent Consumption and Saving}
+\begin{itemize}
+\item \textbf{Household:} an infinitely lived household owns capital and supplies one unit of labor to competitive firms.
+\item \textbf{Production:} firms use constant-returns Cobb--Douglas technology. With labor fixed at one,
+\begin{equation}\label{eq:production-ra}
+f(k_t)=Ak_t^\alpha,\qquad A>0,\quad 0<\alpha<1.
+\end{equation}
+\item \textbf{Consumption and investment:} output is allocated between \(\modelvar{c_t}\) and \(\modelvar{i_t}\):
+\begin{equation}\label{eq:output-allocation}
+c_t+i_t=f(k_t).
+\end{equation}
+\item \textbf{Capital accumulation:} investment adds to the capital remaining after depreciation at rate \(\modelvar{\delta\in(0,1)}\):
+\begin{equation}\label{eq:capital-accumulation}
+k_{t+1}=(1-\delta)k_t+i_t.
+\end{equation}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Resource Constraint and Household Budget}
+\begin{itemize}
+\item \textbf{Economy-wide feasibility:} eliminate \(\modelvar{i_t}\) from \eqref{eq:output-allocation}--\eqref{eq:capital-accumulation} to obtain the \term{resource constraint}:
+\begin{equation}\label{eq:resource}
+\underbrace{c_t}_{\text{consumption}}+\underbrace{k_{t+1}}_{\text{next capital}}
+=\underbrace{f(k_t)}_{\text{output}}+\underbrace{(1-\delta)k_t}_{\text{remaining capital}},
+\end{equation}
+with \(\modelvar{c_t\geq 0}\) and \(\modelvar{k_{t+1}\geq 0}\).
+\item \textbf{Household income:} capital earns net return \(\modelvar{r_t}\), and one unit of labor earns wage \(\modelvar{w_t}\). The household takes these prices as given.
+\item \textbf{Household budget:} consumption and saving are financed by capital income, labor income and existing wealth:
+\begin{equation}\label{eq:budget-ra}
+c_t+k_{t+1}=(1+r_t)k_t+w_t.
+\end{equation}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Representative-Agent Competitive Equilibrium}
+An equilibrium is an allocation and price paths satisfying:
+\begin{enumerate}
+\item \textbf{Household optimality:} given prices, choose a plan satisfying budget \eqref{eq:budget-ra} and the transversality condition to maximize
+\begin{equation}\label{eq:objective-ra}
+\sum_{t=0}^{\infty}\beta^t u(c_t),\qquad u(c)=\log c,\quad 0<\beta<1.
+\end{equation}
+\item \textbf{Firm optimality:} factor prices equal marginal products, net of capital depreciation:
+\begin{equation}\label{eq:prices-ra}
+r_t=f'(k_t)-\delta,\qquad w_t=f(k_t)-k_tf'(k_t).
+\end{equation}
+\item \textbf{Market clearing:} firms employ the household's capital and labor; consumption and investment exhaust output.
+\end{enumerate}
+\medskip
+\begin{itemize}
+\item Substitute factor prices \eqref{eq:prices-ra} into budget \eqref{eq:budget-ra} to obtain resource constraint \eqref{eq:resource}.
+\item To compute this economy's equilibrium, maximize utility \eqref{eq:objective-ra} subject to \eqref{eq:resource} to find the equilibrium allocation; recover prices from \eqref{eq:prices-ra}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The Representative-Agent Problem as an MDP}
+Compute the equilibrium allocation using the MDP \(\modelvar{(\mathcal S,\{\mathcal A(s)\}_{s\in\mathcal S},P,R,\beta)}\).
+\begin{itemize}
+\item \textbf{State space:} \(\modelvar{s=k\in\mathcal S=(k_{\min},k_{\max})=(0,\infty)}\).
+\item \textbf{Action space:} saving is \(\modelvar{a=k'\in\mathcal A(k)\subset\mathcal S}\), where
+\begin{equation}\label{eq:actions-ra}
+\mathcal A(k)=\{a\in\mathcal S:0<a<f(k)+(1-\delta)k\}.
+\end{equation}
+\item \textbf{Transition kernel:} next state equals the action. For \(\modelvar{B\subseteq\mathcal S}\),
+\begin{equation}\label{eq:transition-ra}
+P(B\mid k,a)=\mathbf 1\{a\in B\}.
+\end{equation}
+\item \textbf{Reward:} \(\modelvar{R(k,a)=u(f(k)+(1-\delta)k-a)}\).
+\item \textbf{Discount factor:} \(\modelvar{\beta\in(0,1)}\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The Representative-Agent Bellman Equation}
+The \term{optimal value function} satisfies
+\begin{equation}\label{eq:bellman-ra}
+V^*(k)=\max_{k'\in\mathcal A(k)}\left\{u\big(f(k)+(1-\delta)k-k'\big)+\beta\E[V^*(k')\mid k,k']\right\}.
+\end{equation}
+\begin{itemize}
+\item Current \(\modelvar{c=f(k)+(1-\delta)k-k'}\) gives utility today; \(\modelvar{k'}\) determines continuation value.
+\item A \term{saving policy} \(\modelvar{\sigma(k)}\) specifies next capital. Its implied consumption is
+\begin{equation}\label{eq:consumption-ra}
+c_\sigma(k)=f(k)+(1-\delta)k-\sigma(k).
+\end{equation}
+\item An optimal policy \(\modelvar{\sigma^*}\) attains the maximum in \eqref{eq:bellman-ra}; write \(\modelvar{c^*=c_{\sigma^*}}\). Next, differentiate to characterize this choice.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Differentiating the Bellman Objective}
+The transition is deterministic, so \(\modelvar{\E[V^*(k')\mid k,k']=V^*(k')}\) in \eqref{eq:bellman-ra}.
+\begin{itemize}
+\item Hold current capital \(\modelvar{k}\) fixed. Write \(\modelvar{c=f(k)+(1-\delta)k-k'}\), so \(\modelvar{\partial c/\partial k'=-1}\).
+\item Differentiate the maximized expression with respect to the choice \(\modelvar{k'}\):
+\begin{equation}\label{eq:choice-derivative}
+\frac{\partial}{\partial k'}\{u(c)+\beta V^*(k')\}
+=u'(c)(-1)+\beta V_k^*(k').
+\end{equation}
+\item At an interior optimum \(\modelvar{k'=\sigma^*(k)}\), set this derivative to zero:
+\begin{equation}\label{eq:foc-ra}
+u'(c^*(k))=\beta V_k^*(\sigma^*(k)).
+\end{equation}
+\end{itemize}
+Here \(\modelvar{c^*(k)=f(k)+(1-\delta)k-\sigma^*(k)}\). Next, differentiate the optimized value with respect to current capital.
+\end{frame}
+
+\begin{frame}{The Envelope Condition and Euler Equation}
+Write Bellman equation \eqref{eq:bellman-ra} at the optimal policy:
+\begin{equation}\label{eq:optimal-identity}
+V^*(k)=u(c^*(k))+\beta V^*(\sigma^*(k)).
+\end{equation}
+Differentiate both sides with respect to \(\modelvar{k}\) using the chain rule:
+\begin{equation}\label{eq:envelope-chain}
+\begin{aligned}
+V_k^*(k)={}&u'(c^*(k))[f'(k)+1-\delta]\\
+&+\underbrace{[\beta V_k^*(\sigma^*(k))-u'(c^*(k))]}_{=\,0\text{ by the first-order condition }\eqref{eq:foc-ra}}\,\sigma_k^*(k).
+\end{aligned}
+\end{equation}
+Thus the \term{envelope condition} is
+\begin{equation}\label{eq:envelope-ra}
+V_k^*(k)=[f'(k)+1-\delta]u'(c^*(k)).
+\end{equation}
+Substitute \eqref{eq:envelope-ra} at next capital into \eqref{eq:foc-ra} to obtain the \term{Euler equation}:
+\begin{equation}\label{eq:euler-ra}
+u'(c_t)=\beta[f'(k_{t+1})+1-\delta]u'(c_{t+1}).
+\end{equation}
+\end{frame}
+
+\begin{frame}{Interpreting the Euler Equation}
+By factor pricing \eqref{eq:prices-ra}, \(\modelvar{1+r_{t+1}=f'(k_{t+1})+1-\delta}\). Euler equation \eqref{eq:euler-ra} balances marginal benefits across dates:
+\begin{equation}\label{eq:marginal-balance}
+u'(c_t)=\beta(1+r_{t+1})u'(c_{t+1}).
+\end{equation}
+\begin{center}
+\begin{tikzpicture}
+\node[state,text width=4.0cm] (today) at (0,0) {\textbf{Today}\\\(c_t\)\\{\small Marginal utility}\\\(u'(c_t)\)};
+\node[secondary,text width=4.0cm] (future) at (8,0) {\textbf{Next period}\\\(k_{t+1}\)\\{\small Marginal benefit}\\{\small\((1+r_{t+1})u'(c_{t+1})\)}};
+\draw[flow] ([yshift=4mm]today.east)--node[above,align=center,font=\small]{Save more\\\(c_t\downarrow,\ k_{t+1}\uparrow\)}([yshift=4mm]future.west);
+\draw[flow] ([yshift=-4mm]future.west)--node[below,align=center,font=\small]{Save less\\\(c_t\uparrow,\ k_{t+1}\downarrow\)}([yshift=-4mm]today.east);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item If the discounted future benefit exceeds \(\modelvar{u'(c_t)}\), saving more raises utility; if it is smaller, saving less raises utility.
+\item With log utility, \(\modelvar{u'(c)=1/c}\): \(\modelvar{c_{t+1}/c_t=\beta(1+r_{t+1})}\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Time Iteration as a Policy Update}
+\begin{enumerate}
+\item \textbf{Hold fixed:} current capital \(\modelvar{k}\) and tomorrow's saving rule \(\modelvar{\sigma^{(n)}}\).
+\item \textbf{Unknown:} today's saving \(\modelvar{x=k'}\). For each feasible candidate,
+\begin{equation}\label{eq:ti-consumption}
+\begin{aligned}
+c(x)&=f(k)+(1-\delta)k-x,\\
+c'(x)&=f(x)+(1-\delta)x-\sigma^{(n)}(x).
+\end{aligned}
+\end{equation}
+The rule stays fixed; its input \(\modelvar{x}\), consumption and the return change.
+\item \textbf{Solve and update:} find \(\modelvar{0<x<f(k)+(1-\delta)k}\) satisfying
+\begin{equation}\label{eq:ti-euler}
+u'(c(x))=\beta[f'(x)+1-\delta]u'(c'(x)).
+\end{equation}
+Set \(\modelvar{\sigma^{(n+1)}(k)=x}\). Update every state using the same old rule before starting iteration \(\modelvar{n+1}\).
+\end{enumerate}
+\textbf{Howard PFI:} evaluate \(\modelvar{V^{\sigma^{(n)}}}\), then maximize the Bellman objective.
+\par
+\textbf{Time iteration:} solve the Euler condition using the old policy; no value-function evaluation.
+\end{frame}
+
+\begin{frame}{Time Iteration: Model Conditions and Operator}
+
+\begin{itemize}
+\item Write the relevant \emph{model conditions}---optimality or equilibrium conditions---as
+\[
+\mathcal C(s,a;\sigma)=0.
+\]
+\item \(\modelvar{(H\sigma)(s)}\) is the feasible current action satisfying these model conditions, together with any applicable boundary conditions.
+\item In our consumption--saving model, the condition is the \term{Euler equation} \eqref{eq:euler-ra}: \(\modelvar{s=k}\), \(\modelvar{a=x}\), and
+\begin{equation}\label{eq:euler-residual}
+\begin{aligned}
+\mathcal C(k,x;\sigma)={}&u'\big(f(k)+(1-\delta)k-x\big)\\
+&-\beta[f'(x)+1-\delta]u'\big(c_\sigma(x)\big).
+\end{aligned}
+\end{equation}
+\end{itemize}
+\[
+\sigma^{(n+1)}=H\sigma^{(n)},\qquad \sigma^*=H\sigma^*.
+\]
+\small A single-valued update requires a unique admissible solution. Optimality and convergence require model-specific assumptions.
+\end{frame}
+
+\begin{frame}{VFI, PFI, and Time Iteration}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+\textbf{Method} & \textbf{Iterated object} & \textbf{Central computation}\\
+\midrule
+VFI & Value function & Maximize current utility plus continuation value.\\
+Howard PFI & Policy and its value & Evaluate a policy, then improve its actions.\\
+Time iteration & Policy & Apply \(H\): solve model conditions given the future policy.\\
+\bottomrule
+\end{tabularx}
+\medskip
+\begin{itemize}
+\item Euler-based time iteration uses smooth model structure. Howard PFI uses policy evaluation and greedy improvement; it is the usual meaning of policy iteration in RL.
+\item Numerical efficiency depends on the problem, representation and required accuracy; there is no universal ranking.
+\item In the representative-agent economy, the optimal allocation determines the equilibrium path; factor prices follow from firm optimality.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Advanced: Incomplete Markets and Aiyagari}
+\href{https://doi.org/10.2307/2118417}{Aiyagari (1994)} adds household heterogeneity and \term{incomplete markets}.
+\begin{itemize}
+\item \textbf{Households:} a continuum \(\modelvar{i\in[0,1]}\) has the same preferences but experiences different individual income shocks.
+\item \textbf{Incomplete markets:} households cannot fully insure these shocks through contingent claims. They save in a single asset backed by productive capital.
+\item \textbf{Heterogeneity:} different income histories generate different asset holdings. A distribution of household states is now required.
+\item \textbf{Equilibrium:} interest and wages must reconcile household saving with firms' demand for capital and labor.
+\item \textbf{No aggregate shocks} (contrast with \href{https://doi.org/10.1086/250034}{Krusell and Smith (1998)}, which adds aggregate risk; studied later).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The Aiyagari Household Problem}
+At given prices \(\modelvar{(r,w)}\), each household maximizes
+\begin{equation}\label{eq:objective-aiyagari}
+\E_0\sum_{t=0}^{\infty}\beta^t u(c_t),\qquad u(c)=\log c,\quad 0<\beta<1.
+\end{equation}
+\begin{itemize}
+\item \textbf{Income risk:} finite-state productivity \(\modelvar{z_t\in\mathcal Z\subset(0,\infty)}\) follows \(\modelvar{P_z(z'\mid z)}\). Labor income is \(\modelvar{wz_t}\).
+\item \textbf{Budget and borrowing limit:}
+\begin{equation}\label{eq:budget-aiyagari}
+c_t+k_{t+1}=(1+r)k_t+wz_t,\qquad c_t>0,\quad k_{t+1}\geq0.
+\end{equation}
+\item \textbf{State and policy:} \(\modelvar{(k,z)}\) describes household assets and productivity; saving is \(\modelvar{\sigma(k,z)}\), with consumption
+\begin{equation}\label{eq:consumption-aiyagari}
+c_\sigma(k,z)=(1+r)k+wz-\sigma(k,z).
+\end{equation}
+\end{itemize}
+The household earns the given gross return \(\modelvar{1+r}\); it does not choose aggregate capital or market prices.
+\end{frame}
+
+\begin{frame}{Borrowing Constraints and Euler Inequality}
+\begin{itemize}
+\item With \(\modelvar{k_{t+1}>0}\), saving can be adjusted in either direction. At \(\modelvar{k_{t+1}=0}\), saving less would require borrowing.
+\end{itemize}
+\begin{equation}\label{eq:euler-aiyagari}
+\begin{cases}
+u'(c_t)=\beta(1+r)\E_t[u'(c_{t+1})],&k_{t+1}>0,\\[2mm]
+u'(c_t)\geq\beta(1+r)\E_t[u'(c_{t+1})],&k_{t+1}=0.
+\end{cases}
+\end{equation}
+\begin{itemize}
+\item The inequality in \eqref{eq:euler-aiyagari} reflects borrowing limit \eqref{eq:budget-aiyagari}: consuming more today may be desirable, but requires borrowing.
+\item The conditions combine as \term{complementarity}: saving and the Euler gap (left minus right) are nonnegative, and their product is zero.
+\end{itemize}
+\medskip
+\small In an infinite horizon, these marginal conditions require feasibility and an appropriate \term{transversality condition} to establish optimality; the latter rules out leaving valuable wealth unused indefinitely.
+\end{frame}
+
+\begin{frame}{Firms and Factor Markets}
+\begin{itemize}
+\item Firms rent capital and hire effective labor. Aggregate household supplies are
+\begin{equation}\label{eq:aggregate-inputs}
+K_t=\int_0^1 k_{it}\,di,\qquad L_t=\int_0^1 z_{it}\,di.
+\end{equation}
+\item A competitive representative firm produces one good for consumption and investment:
+\begin{equation}\label{eq:production-aiyagari}
+Y=AK^\alpha L^{1-\alpha},\qquad A>0,\quad 0<\alpha<1,
+\end{equation}
+with capital depreciation \(\modelvar{\delta\in(0,1)}\).
+\item Profit maximization gives the factor prices
+\begin{equation}\label{eq:prices-aiyagari}
+r=\alpha A(K/L)^{\alpha-1}-\delta,
+\qquad w=(1-\alpha)A(K/L)^\alpha.
+\end{equation}
+\end{itemize}
+\medskip
+The prices previously taken as given now depend on aggregate \(\modelvar{K}\) and \(\modelvar{L}\). Equilibrium must make these prices consistent with household choices.
+\end{frame}
+
+\begin{frame}{Stationary Equilibrium: Two Solution Layers}
+A \term{stationary equilibrium} has constant prices \(\modelvar{(r,w)}\), choices and a household distribution satisfying:
+\begin{itemize}
+\item \textbf{Household optimality:} households maximize \eqref{eq:objective-aiyagari} subject to budget and borrowing constraint \eqref{eq:budget-aiyagari}, taking prices as given.
+\item \textbf{Firm optimality:} factor prices satisfy \eqref{eq:prices-aiyagari}.
+\item \textbf{Stationarity:} the household distribution is unchanged under optimal saving and productivity transitions.
+\item \textbf{Market clearing:} household asset supply equals firms' capital demand; labor supply equals labor demand.
+\end{itemize}
+\medskip
+\textbf{Inner layer --- given prices:} solve the household problem for this price pair, then obtain the stationary distribution and capital supply.
+\par\medskip
+\textbf{Outer layer --- equilibrium prices:} adjust prices until markets clear. We will use trial capital \(\modelvar{K}\) to generate \(\modelvar{r(K),w(K)}\) from the factor-price conditions \eqref{eq:prices-aiyagari}.
+\end{frame}
+
+\begin{frame}{Saving Policies and State Transitions}
+For a fixed policy \(\modelvar{\sigma}\), saving determines next assets; productivity remains random.
+\begin{center}
+\begin{tikzpicture}
+\node[state] (now) at (0,0) {Current state\\\((k,z)\)};
+\node[state] (save) at (4.0,0) {Saving\\\(k'=\sigma(k,z)\)};
+\node[secondary] (low) at (9,0.85) {\((k',z_L)\)};
+\node[secondary] (high) at (9,-0.85) {\((k',z_H)\)};
+\draw[flow] (now)--(save);
+\draw[flow] (save)--node[above,sloped,font=\small]{\(P_z(z_L\mid z)\)}(low);
+\draw[flow] (save)--node[below,sloped,font=\small]{\(P_z(z_H\mid z)\)}(high);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item For a set \(\modelvar{B}\) of next-period states, the \term{policy-induced transition kernel} is
+\begin{equation}\label{eq:transition-aiyagari}
+P^\sigma(B\mid k,z)=\sum_{z'}\mathbf 1\{(\sigma(k,z),z')\in B\}P_z(z'\mid z).
+\end{equation}
+\item The same policy governs each household, but different states and productivity histories produce different outcomes.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Stationary Distribution and Aggregate Capital}
+Let \(\modelvar{\mu_t}\) be the cross-sectional probability distribution of household assets and productivity.
+\begin{equation}\label{eq:distribution-evolution}
+\mu_{t+1}=\mu_tP^\sigma.
+\end{equation}
+Here \(\modelvar{\mu_tP^\sigma}\) denotes the distribution after one transition under kernel \eqref{eq:transition-aiyagari}.
+\begin{itemize}
+\item A \term{stationary distribution} reproduces itself:
+\begin{equation}\label{eq:stationary-distribution}
+\mu=\mu P^\sigma.
+\end{equation}
+Individual households still experience shocks and move between states.
+\item With a unit mass of households, \term{capital supply} is mean asset holdings under that distribution:
+\begin{equation}\label{eq:capital-supply}
+K^s=\E_\mu[k].
+\end{equation}
+\item At stationarity, mean assets today equal mean saving for tomorrow.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Nested Fixed Points in Stationary Equilibrium}
+\begin{itemize}
+\item \textbf{Inner layer:} at given \(\modelvar{(r,w)}\), household optimality determines \(\modelvar{\sigma}\); stationarity \eqref{eq:stationary-distribution} determines \(\modelvar{\mu}\), and \eqref{eq:capital-supply} gives \(\modelvar{K^s}\).
+\item \textbf{Outer layer:} candidate capital \(\modelvar{K}\) determines \(\modelvar{r(K),w(K)}\) through \eqref{eq:prices-aiyagari}. Find the capital stock for which household supply equals that capital stock:
+\begin{equation}\label{eq:capital-clearing}
+K^s(K)=K.
+\end{equation}
+\end{itemize}
+\medskip
+\begin{center}
+\begin{tikzpicture}
+\node[state] (k) at (0,0) {\(K\)};
+\node[state] (pr) at (2.3,0) {\((r,w)\)};
+\node[state] (po) at (4.8,0) {\(\sigma\)};
+\node[state] (di) at (7.1,0) {\(\mu\)};
+\node[state] (ks) at (9.4,0) {\(K^s\)};
+\draw[flow] (k)--(pr);\draw[flow] (pr)--(po);\draw[flow] (po)--(di);\draw[flow] (di)--(ks);
+\draw[flow] (ks.south)--++(0,-.6)-|node[pos=.25,below,font=\small]{Consistency: \(K^s-K=0\)}(k.south);
+\end{tikzpicture}
+\end{center}
+\small Each new price pair changes the household problem. An efficient household solver can therefore reduce the cost of finding equilibrium.
+\end{frame}
+
+% BEGIN MANAGED READINGS: week7_euler
+
+\begin{frame}{References and Further Reading}
+\coursereading{1}
+  {Thomas J. Sargent and John Stachurski, QuantEcon. [Online lectures]}
+  {https://quantecon.org/lectures/}
+  {\begin{itemize}
+\item \href{https://dynamics.quantecon.org/optgrowth.html}{Optimal Growth I: The Stochastic Optimal Growth Model}
+\item \href{https://dynamics.quantecon.org/coleman_policy_iter.html}{Optimal Growth III: Time Iteration}
+\item \href{https://dynamics.quantecon.org/ifp.html}{The Income Fluctuation Problem I: Basic Model}
+\item \href{https://python.quantecon.org/aiyagari.html}{The Aiyagari Model}
+\end{itemize}}
+\coursereading{2}
+  {Wilbur John Coleman II (1990), Solving the Stochastic Growth Model by Policy-Function Iteration. Journal of Business \& Economic Statistics, 8(1), 27–29.}
+  {https://doi.org/10.1080/07350015.1990.10509769}
+  {}
+
+\end{frame}
+
+\begin{frame}{References and Further Reading}
+\coursereading{3}
+  {S. Rao Aiyagari (1994), Uninsured Idiosyncratic Risk and Aggregate Saving. Quarterly Journal of Economics, 109(3), 659–684.}
+  {https://doi.org/10.2307/2118417}
+  {\begin{itemize}
+\item \href{https://www.minneapolisfed.org/research/working-papers/uninsured-idiosyncratic-risk-and-aggregate-saving}{Author's working-paper version and published-article details}
+\end{itemize}}
+\coursereading{4}
+  {Per Krusell and Anthony A. Smith, Jr. (1998), Income and Wealth Heterogeneity in the Macroeconomy. Journal of Political Economy, 106(5), 867–896.}
+  {https://doi.org/10.1086/250034}
+  {}
+
+\end{frame}
+
+% END MANAGED READINGS: week7_euler
+
+\end{document}
