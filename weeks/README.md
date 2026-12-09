@@ -105,7 +105,7 @@
 
 - **Lecture**
 
-    - Materials to be announced.
+    - [Expectations and Simulation](week_08/lecture/slides/pdf/Expectations_and_Simulation.pdf)
 
 - **Lab**
 
