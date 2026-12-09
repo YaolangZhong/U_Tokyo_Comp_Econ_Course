@@ -1,0 +1,400 @@
+% Canonical editable slide source.
+\newcommand{\CourseTemplatePath}{../../../../../templates/slides/}
+\input{\CourseTemplatePath course_preamble.tex}
+\title[Expectations and Simulation]{Lecture: Expectations and Simulation}
+\newcommand{\E}{\mathbb E}
+\usetikzlibrary{decorations.pathreplacing}
+\tikzset{flow/.style={-{Stealth[length=2mm]},draw=SessionCharcoal,line width=.8pt},
+  state/.style={draw=SessionTeal,fill=SessionTealLight,rounded corners=1mm,align=center,minimum height=10mm,inner sep=2.2mm},
+  secondary/.style={draw=SessionMuted,fill=SessionBlueGrayLight,rounded corners=1mm,align=center,minimum height=10mm,inner sep=2.2mm}}
+\begin{document}
+
+\makecoursetitle
+
+\begin{frame}{Lecture Overview}
+\begin{itemize}
+\item \textbf{1\enspace Approximating Expectations}
+  \begin{itemize}
+  \item 1.1\enspace Expectations over shocks
+  \item 1.2\enspace Approximating the integral: Monte Carlo and quadrature
+  \item 1.3\enspace Approximating the process: Markov-chain discretization
+  \end{itemize}
+\item \textbf{2\enspace Simulation}
+  \begin{itemize}
+  \item 2.1\enspace The stationary distribution and the ergodic set
+  \item 2.2\enspace Stochastic and non-stochastic simulation
+  \item 2.3\enspace Solving only on the ergodic set
+  \end{itemize}
+\item \textbf{3\enspace Finding the Equilibrium by Bisection}
+  \begin{itemize}
+  \item 3.1\enspace Equilibrium as a root in the interest rate
+  \item 3.2\enspace The full bisection loop
+  \end{itemize}
+\item \textbf{4\enspace Numerical Accuracy}
+  \begin{itemize}
+  \item 4.1\enspace Convergence versus accuracy
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.1\enspace Expectations over Shocks}
+Uncertainty enters through an exogenous \term{shock}. Given the state \(\modelvar{(k,z)}\) and saving \(\modelvar{k'}\), only next period's shock \(\modelvar{z'}\) is unknown:
+\[
+\E[V(k',z')\mid z]\ \ \text{(Bellman)},\qquad
+\E\big[u'(c(k',z'))\mid z\big]\ \ \text{(Euler)}.
+\]
+\begin{itemize}
+\item Both are \(\modelvar{\E[g(z')\mid z]}\): a weighted sum of \(\modelvar{g}\) over shock realizations, with probabilities as weights.
+\[
+\E[g(z')\mid z_i]=\sum_{j=1}^{N}\underbrace{P_z(z_j\mid z_i)}_{\text{probability of }z_j}\,g(z_j).
+\]
+\item With finitely many shock values, this sum is exact.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.1\enspace Continuous Shocks: An AR(1) Example}
+\[
+\log z'=\rho\log z+\varepsilon',\qquad \varepsilon'\overset{\text{i.i.d.}}{\sim} N(0,\sigma_\varepsilon^2).
+\]
+\begin{itemize}
+\item All randomness lies in the \term{innovation}: \(\modelvar{z'=z^{\rho}e^{\varepsilon'}}\).
+\item The expectation weights each innovation by its density \(\modelvar{\phi}\):
+\[
+\E[g(z')\mid z]=\int g\big(z^{\rho}e^{\varepsilon}\big)\,\phi(\varepsilon)\,d\varepsilon.
+\]
+\item Infinitely many realizations: a finite sum generally only approximates the integral.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.1\enspace Two Ways to Approximate the Weighting}
+Keep finitely many realizations, with weights that sum to one.
+\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.49\textwidth}
+\textbf{Approximate the integral}
+\[
+\E[g(z')\mid z]\approx\sum_{i=1}^{N}\omega_i\,g\big(z^{\rho}e^{\varepsilon_i}\big)
+\]
+\begin{itemize}
+\item \(\modelvar{z}\) stays continuous; \(\modelvar{g}\) is needed off the grid.
+\item Random nodes: \term{Monte Carlo}. Deterministic nodes: \term{quadrature}.
+\end{itemize}
+\end{column}
+\begin{column}{.49\textwidth}
+\textbf{Approximate the process}
+\[
+\E[g(z')\mid z_i]\approx\sum_{j=1}^{N}P_z(z_j\mid z_i)\,g(z_j)
+\]
+\begin{itemize}
+\item \(\modelvar{z}\) becomes a finite state; the weights are rows of \(\modelvar{P_z}\).
+\item This is \term{Markov-chain discretization}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{1.2\enspace Monte Carlo Integration}
+Draw independent innovations \(\modelvar{\varepsilon_1,\dots,\varepsilon_M}\) and weight each by \(\modelvar{1/M}\):
+\[
+\E[g(z')\mid z]\;\approx\;\frac1M\sum_{m=1}^{M}g\big(z^{\rho}e^{\varepsilon_m}\big),
+\qquad
+\text{st.\ error}=\sqrt{\frac{\operatorname{Var}[g(z')\mid z]}{M}}.
+\]
+\begin{itemize}
+\item The error is random; its rate \(\modelvar{M^{-1/2}}\) does not depend on the number of shocks.
+\item The error shrinks slowly: halving it requires four times as many draws.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.2\enspace Gauss--Hermite Quadrature}
+Take nodes \(\modelvar{x_i}\) and weights \(\modelvar{w_i}\) of the rule \(\modelvar{\int f(x)e^{-x^2}dx\approx\sum_i w_if(x_i)}\) and change variables:
+\[
+\varepsilon_i=\sqrt2\,\sigma_\varepsilon x_i,\qquad
+\omega_i=\frac{w_i}{\sqrt\pi},\qquad
+\E[g(z')\mid z]\approx\sum_{i=1}^{N}\omega_i\,g\big(z^{\rho}e^{\varepsilon_i}\big).
+\]
+\begin{itemize}
+\item \textbf{Exactness:} exact when \(\modelvar{\varepsilon\mapsto g(z^{\rho}e^{\varepsilon})}\) is a polynomial of degree at most \(\modelvar{2N-1}\); very accurate when it is smooth.
+\item \textbf{Kinks:} borrowing limits and discrete choices reduce accuracy.
+\item \textbf{Several shocks:} \(\modelvar{N}\) nodes per shock means \(\modelvar{N^d}\) nodes for \(\modelvar{d}\) shocks.
+\item \textbf{Comparison:} quadrature is usually far more efficient in low dimension with smooth \(\modelvar{g}\); Monte Carlo avoids the \(\modelvar{N^d}\) cost in high dimension.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.3\enspace Two Tools for Discretizing an AR(1)}
+Goal: replace the continuous process \(\modelvar{y'=\rho y+\varepsilon'}\), with \(\modelvar{y=\log z}\), by a few values \(\modelvar{y_1<\dots<y_N}\) and the probabilities of moving between them, the \term{transition matrix} \(\modelvar{P_z}\).
+\begin{itemize}
+\item \textbf{Tauchen (1986): round the true process to the nearest grid point.}
+  \begin{itemize}
+  \item Today at \(\modelvar{y_i}\), tomorrow's \(\modelvar{y'}\) is normal around \(\modelvar{\rho y_i}\).
+  \item The probability of moving to \(\modelvar{y_j}\) is the chance that \(\modelvar{y'}\) lands closer to \(\modelvar{y_j}\) than to any other grid point.
+  \end{itemize}
+\item \textbf{Rouwenhorst (1995): build the process from sticky coins.}
+  \begin{itemize}
+  \item Flip \(\modelvar{N-1}\) coins that each keep yesterday's side with probability \(\modelvar{(1+\rho)/2}\).
+  \item The state is the number of heads. Each coin has autocorrelation \(\modelvar{\rho}\), so the count does too; spacing the grid sets the variance.
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.3\enspace Tauchen: Probabilities from Bins}
+\begin{center}
+\begin{tikzpicture}[x=1.45cm,y=2.1cm]
+% shaded bin j = 4 under the conditional density
+\fill[SessionTealLight,domain=0.5:1.5,samples=40] (0.5,0) -- plot (\x,{exp(-(\x-0.8)^2/(2*0.36))}) -- (1.5,0) -- cycle;
+% conditional density of y' given y_i
+\draw[SessionCharcoal,line width=1pt,domain=-2.2:3.3,samples=90] plot (\x,{exp(-(\x-0.8)^2/(2*0.36))});
+% axis
+\draw[-{Latex[length=2mm]},SessionMuted,line width=.6pt] (-3.3,0)--(3.4,0) node[right,font=\scriptsize,text=SessionCharcoal] {\(y'\)};
+% bin edges
+\foreach \e in {-1.5,-0.5,0.5,1.5}{\draw[SessionMuted,densely dashed,line width=.5pt] (\e,-.05)--(\e,1.1);}
+% grid points
+\foreach \x/\l in {-2/1,-1/2,0/3,1/4,2/5}{\fill[CourseVariableColor] (\x,0) circle (2pt);\node[below=3pt,font=\scriptsize] at (\x,0) {\(y_{\l}\)};}
+% centre of the density
+\draw[SessionRed,line width=.6pt] (0.8,0)--(0.8,1.05) node[above,font=\scriptsize,text=SessionRed] {\(\rho y_i\), here \(y_i=y_4\)};
+\node[font=\scriptsize,text=SessionTeal,align=center] at (2.45,.75) {area \(=P_z(y_4\mid y_i)\)};
+\draw[SessionTeal,line width=.5pt,-{Latex[length=1.5mm]}] (1.95,.68)--(1.25,.35);
+\node[font=\scriptsize,text=SessionMuted] at (-2.75,.18) {\(\leftarrow\) to \(-\infty\)};
+\node[font=\scriptsize,text=SessionMuted] at (2.85,.18) {to \(+\infty\rightarrow\)};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+\item Place \(\modelvar{N}\) evenly spaced points over a few stationary standard deviations of \(\modelvar{y}\); cut bins halfway between points.
+\item From \(\modelvar{y_i}\), next period's \(\modelvar{y'}\) is normal with mean \(\modelvar{\rho y_i}\) and standard deviation \(\modelvar{\sigma_\varepsilon}\).
+\item Row \(\modelvar{i}\) of \(\modelvar{P_z}\) is the area of that density in each bin; the end bins extend to \(\modelvar{\pm\infty}\).
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{1.3\enspace Rouwenhorst: Counting Sticky Coins*}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  sw/.style={draw=SessionTeal,line width=.6pt,minimum width=.75cm,minimum height=.55cm,font=\scriptsize,rounded corners=1.5pt}]
+% four coins, N - 1 = 4
+\node[sw,fill=SessionTeal,text=white] (s1) at (0,0) {heads};
+\node[sw,fill=white,text=SessionMuted] (s2) at (0,-.7) {tails};
+\node[sw,fill=SessionTeal,text=white] (s3) at (0,-1.4) {heads};
+\node[sw,fill=SessionTeal,text=white] (s4) at (0,-2.1) {heads};
+\node[font=\scriptsize,text=SessionMuted,above] at (0,.35) {\(N-1=4\) coins};
+\draw[decorate,decoration={brace,amplitude=4pt},SessionMuted] (.5,.3)--(.5,-2.4);
+\node[font=\scriptsize,align=center] at (1.6,-1.05) {3 are\\heads};
+\draw[-{Latex[length=2mm]},SessionMuted,line width=.6pt] (2.2,-1.05)--(3.1,-1.05);
+% grid of N = 5 states
+\draw[SessionMuted,line width=.6pt] (3.4,-1.05)--(9.6,-1.05);
+\foreach \x/\c/\l in {3.7/0/1,5.15/1/2,6.6/2/3,8.05/3/4,9.5/4/5}{
+  \fill[CourseVariableColor] (\x,-1.05) circle (2pt);
+  \node[below=3pt,font=\scriptsize] at (\x,-1.05) {\(y_{\l}\)};
+  \node[above=3pt,font=\scriptsize,text=SessionMuted] at (\x,-1.05) {\c\ heads};}
+\draw[SessionRed,line width=.9pt] (8.05,-1.05) circle (5pt);
+\node[below=14pt,font=\scriptsize,text=SessionMuted] at (3.7,-1.05) {\(-\psi\)};
+\node[below=14pt,font=\scriptsize,text=SessionMuted] at (9.5,-1.05) {\(\psi\)};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+\item The state is the number of heads, so there are \(\modelvar{N}\) evenly spaced points from \(\modelvar{-\psi}\) to \(\modelvar{\psi}\).
+\item Each period, each coin keeps its side with probability \(\modelvar{(1+\rho)/2}\) and flips otherwise.
+\item Row \(\modelvar{i}\) of \(\modelvar{P_z}\) is the distribution of next period's count; choosing \(\modelvar{\psi=\sigma_y\sqrt{N-1}}\) sets the stationary standard deviation to \(\modelvar{\sigma_y}\).
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{1.3\enspace The Key Difference: Persistence}
+A discretized chain should reproduce the moments of the process it replaces, not only approximate one integral.
+\begin{itemize}
+\item \textbf{Tauchen} targets the conditional distribution. With \(\modelvar{\rho}\) close to one and few grid points, the spread \(\modelvar{\sigma_\varepsilon}\) is small relative to the grid spacing: rows put almost all mass on the diagonal, and persistence and variance are distorted.
+\item \textbf{Rouwenhorst} targets the moments. The variance and first-order autocorrelation of \(\modelvar{\log z}\) are exact for every \(\modelvar{N}\).
+\end{itemize}
+\medskip
+\begin{conceptbox}
+\textbf{Rule of thumb:} for highly persistent shocks, such as labor income with \(\modelvar{\rho\ge0.9}\), use Rouwenhorst; for moderate persistence, both work.
+\end{conceptbox}
+\end{frame}
+
+\begin{frame}{2.1\enspace Simulating the State Process}
+Under a policy \(\modelvar{\sigma}\), the state follows a Markov process with \term{transition kernel} \(\modelvar{P^\sigma}\):
+\[
+k_{t+1}=\sigma(k_t,z_t),\qquad z_{t+1}\sim P_z(\cdot\mid z_t).
+\]
+\begin{itemize}
+\item To \term{simulate} is to draw a path: apply the policy, draw the next shock, repeat.
+\item \textbf{Long-run quantities:} market clearing needs aggregate capital, an expectation over the population distribution \(\modelvar{\mu}\):
+\[
+K^s=\int k\,d\mu(k,z).
+\]
+\item \textbf{Where to solve:} in equilibrium, the population occupies only part of the state space, so the policy needs to be accurate only there.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2.1\enspace Stationary Distribution and the Ergodic Set}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.56\textwidth}
+\begin{itemize}
+\item \term{Stationary distribution}: unchanged by one period, \(\modelvar{\mu=\mu P^\sigma}\).
+\item \term{Ergodic set}: where the process lives in the long run, the support of \(\modelvar{\mu}\).
+\item \term{Ergodicity}: a long time average converges to the cross-sectional average,
+\[
+\frac1T\sum_{t=1}^{T}k_t\;\to\;\int k\,d\mu(k,z).
+\]
+\item Equilibrium objects such as \(\modelvar{K^s}\) depend only on states in the ergodic set; a grid still spends work on every node.
+\end{itemize}
+\end{column}
+\begin{column}{.42\textwidth}
+\begin{center}
+\begin{tikzpicture}[x=.36cm,y=.36cm]
+\fill[SessionTealLight,draw=SessionTeal] plot[smooth cycle] coordinates {(0.3,0.4) (4.5,0.6) (7.5,2.6) (8.2,5.3) (5.5,6.2) (2.2,5) (0.3,2.5)};
+\foreach \i in {0,...,13}{\foreach \j in {0,...,7}{\fill[SessionMuted] (\i*1,\j*1) circle (1.4pt);}}
+\draw[SessionCharcoal,line width=.6pt,-{Stealth[length=1.6mm]}] (-.6,-.8)--(14,-.8) node[below left,font=\scriptsize] {assets \(k\)};
+\draw[SessionCharcoal,line width=.6pt,-{Stealth[length=1.6mm]}] (-.6,-.8)--(-.6,8) node[above right,font=\scriptsize] {productivity \(z\)};
+\node[font=\scriptsize,text=SessionTeal] at (4.2,3.4) {ergodic set};
+\end{tikzpicture}
+\end{center}
+{\scriptsize\color{SessionMuted} Aiyagari: assets stay in a bounded range when \(\beta(1+r)<1\) and income is bounded.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{2.2\enspace Stochastic and Non-Stochastic Simulation}
+Two ways to compute the stationary distribution \(\modelvar{\mu}\) under a policy \(\modelvar{\sigma}\):
+\medskip
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+ & \textbf{Stochastic simulation} & \textbf{Non-stochastic simulation}\\
+\midrule
+Method & Draw random shocks for many households; after burn-in, their histogram approximates \(\mu\) & Push a probability vector on the grid forward, \(d_{t+1}=d_tP^\sigma\), until it stops changing (\href{https://doi.org/10.1016/j.jedc.2008.11.010}{Young, 2010})\\
+Error & Sampling error of order \(N^{-1/2}\) in the number of households & No sampling error; only grid approximation error\\
+Scales to & Many state variables & Low-dimensional grids\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{2.3\enspace Solving Only on the Ergodic Set}
+Simulate to find the ergodic set, then compute the policy only there (\href{https://doi.org/10.3982/QE14}{Judd, Maliar and Maliar, 2011}).
+\begin{center}
+\begin{tikzpicture}
+\node[state] (p) at (0,0) {Policy\\\(\sigma^{(n)}\)};
+\node[secondary] (s) at (3.4,0) {Simulate states\\\(s_1,\dots,s_T\)};
+\node[state] (u) at (7.1,0) {Update at\\simulated states};
+\node[state] (f) at (10.7,0) {Fit a function\\\(\sigma^{(n+1)}\)};
+\draw[flow] (p)--(s);\draw[flow] (s)--(u);\draw[flow] (u)--(f);
+\draw[flow] (f.south)--++(0,-.45)-|(p.south);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item \textbf{Benefit:} cost grows with the number of simulated points, not \(\modelvar{N^d}\).
+\item \textbf{Moving target:} the ergodic set depends on the policy and on equilibrium prices, so simulation and updates alternate.
+\item \textbf{Local accuracy:} rare states have few points and are approximated poorly.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{3.1\enspace Equilibrium as a Root in the Interest Rate}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.54\textwidth}
+\begin{itemize}
+\item \textbf{Firms:} with \(\modelvar{F(K,L)=K^\alpha L^{1-\alpha}}\), the rate \(\modelvar{r=F_K-\delta}\) gives capital demand \(\modelvar{K^d(r)}\) and the wage \(\modelvar{w(r)=F_L}\).
+\item \textbf{Households:} at \(\modelvar{(r,w(r))}\), the policy and its stationary distribution \(\modelvar{\mu_r}\) give capital supply \(\modelvar{K^s(r)=\int k\,d\mu_r}\).
+\item \textbf{Equilibrium:} a root of excess supply,
+\[
+D(r)=K^s(r)-K^d(r)=0.
+\]
+\item \textbf{Bracket:} \(\modelvar{D<0}\) at low \(\modelvar{r}\), and \(\modelvar{K^s(r)\to\infty}\) as \(\modelvar{r\uparrow1/\beta-1}\).
+\end{itemize}
+\end{column}
+\begin{column}{.44\textwidth}
+\begin{center}
+\begin{tikzpicture}[x=.9cm,y=.9cm]
+\draw[-{Latex[length=2mm]},SessionMuted,line width=.6pt] (0,0)--(5,0) node[below left,font=\scriptsize,text=SessionCharcoal] {capital \(K\)};
+\draw[-{Latex[length=2mm]},SessionMuted,line width=.6pt] (0,0)--(0,4) node[above right,font=\scriptsize,text=SessionCharcoal] {\(r\)};
+\draw[SessionMuted,densely dashed,line width=.5pt] (0,3.2)--(4.8,3.2) node[above left,font=\scriptsize] {\(1/\beta-1\)};
+% capital demand, downward sloping
+\draw[SessionCharcoal,line width=1pt,domain=0.55:4.6,samples=60] plot (\x,{3.6/(\x+0.4)-0.3});
+\node[font=\scriptsize,anchor=west] at (4.1,.6) {\(K^d\)};
+% capital supply, rising towards 1/beta - 1
+\draw[SessionTeal,line width=1pt,domain=0.3:4.6,samples=60] plot (\x,{3.2-2.6*exp(-0.55*\x)});
+\node[font=\scriptsize,text=SessionTeal,anchor=west] at (4.1,2.85) {\(K^s\)};
+% equilibrium
+\fill[SessionRed] (1.245,1.889) circle (2pt);
+\draw[SessionRed,densely dotted,line width=.6pt] (0,1.889)--(1.245,1.889);
+\node[font=\scriptsize,text=SessionRed,anchor=east] at (0,1.889) {\(r^*\)};
+\end{tikzpicture}
+\end{center}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{3.2\enspace The Full Bisection Loop}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.52\textwidth}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\setcounter{enumi}{-1}
+\item \textbf{Bracket:} \(\modelvar{r_L<r_H<1/\beta-1}\) with \(\modelvar{D(r_L)<0<D(r_H)}\).
+\item \textbf{Guess:} \(\modelvar{r=(r_L+r_H)/2}\); firms give \(\modelvar{K^d(r)}\) and \(\modelvar{w(r)}\).
+\item \textbf{Households:} solve for the policy \(\modelvar{\sigma_r}\) at \(\modelvar{(r,w(r))}\).
+\item \textbf{Distribution:} compute \(\modelvar{\mu_r}\) and \(\modelvar{K^s(r)=\int k\,d\mu_r}\).
+\item \textbf{Update:} if \(\modelvar{D(r)>0}\), households save too much: \(\modelvar{r_H=r}\); otherwise \(\modelvar{r_L=r}\).
+\item \textbf{Stop} when \(\modelvar{r_H-r_L<\text{tol}}\); otherwise go to step 1.
+\end{enumerate}
+\end{column}
+\begin{column}{.46\textwidth}
+\begin{center}
+\begin{tikzpicture}[x=.78cm,y=.62cm]
+% excess supply D(r), increasing, root at x = 3.9
+\draw[SessionMuted,line width=.6pt] (-.1,0)--(6.2,0) node[right,font=\scriptsize,text=SessionCharcoal] {\(r\)};
+\draw[SessionCharcoal,line width=1pt,domain=0:6,samples=60] plot (\x,{0.75*(exp(0.45*(\x-3.9))-1)});
+\node[font=\scriptsize,anchor=west] at (5.2,1.25) {\(D(r)\)};
+\draw[SessionRed,densely dashed,line width=.5pt] (3.9,1.4)--(3.9,-3.75);
+\node[font=\scriptsize,text=SessionRed,above] at (3.9,1.4) {\(r^*\)};
+% successive brackets: [r_L, r_H] and midpoint
+\foreach \n/\l/\h/\m in {0/0/6/3,1/3/6/4.5,2/3/4.5/3.75,3/3.75/4.5/4.125}{
+  \pgfmathsetmacro{\yy}{-1.1-0.75*\n}
+  \draw[SessionTeal,line width=2.4pt] (\l,\yy)--(\h,\yy);
+  \fill[SessionCharcoal] (\m,\yy) circle (1.8pt);
+  \node[font=\scriptsize,text=SessionMuted,anchor=east] at (-.15,\yy) {\(n=\n\)};}
+\node[font=\scriptsize,text=SessionTeal,below] at (0,-1.18) {\(r_L\)};
+\node[font=\scriptsize,text=SessionTeal,below] at (6,-1.18) {\(r_H\)};
+\end{tikzpicture}
+\end{center}
+{\scriptsize\color{SessionMuted} Bars: the bracket \(\modelvar{[r_L,r_H]}\) at step \(\modelvar{n}\); dots: the guess \(\modelvar{r}\). Keeping the half where \(\modelvar{D}\) changes sign halves the width, \(\modelvar{(r_H-r_L)/2^n}\).}
+\end{column}
+\end{columns}
+\smallskip
+{\small Only the sign of \(\modelvar{D}\) is used. Each guess is costly, so start the policy and distribution from the previous guess and, under stochastic simulation, reuse the same shock draws.}
+\end{frame}
+
+\begin{frame}{4.1\enspace Convergence Is Not Accuracy}
+An iteration stops when successive iterates are close:
+\[
+\lVert\sigma^{(n+1)}-\sigma^{(n)}\rVert_\infty<\text{tol}.
+\]
+This shows that the algorithm has stopped moving, not that its answer solves the model. Three errors remain:
+\begin{itemize}
+\item \term{Iteration error}: the distance to the fixed point of the numerical problem, which the tolerance bounds only indirectly.
+\item \term{Approximation error}: quadrature, discretized shocks, grids and interpolation.
+\item \term{Sampling error}: Monte Carlo integration and simulation.
+\end{itemize}
+\end{frame}
+
+% BEGIN MANAGED READINGS: week8_expectations
+\begin{frame}{References and Further Reading}
+\coursereading{1}
+  {Kenneth L. Judd (1998), Numerical Methods in Economics. MIT Press. [Book]}
+  {https://mitpress.mit.edu/9780262100717/numerical-methods-in-economics/}
+  {}
+\coursereading{2}
+  {George Tauchen (1986), Finite State Markov-Chain Approximations to Univariate and Vector Autoregressions. Economics Letters, 20(2), 177–181.}
+  {https://doi.org/10.1016/0165-1765(86)90168-0}
+  {}
+\coursereading{3}
+  {Karen A. Kopecky and Richard M. H. Suen (2010), Finite State Markov-Chain Approximations to Highly Persistent Processes. Review of Economic Dynamics, 13(3), 701–714.}
+  {https://doi.org/10.1016/j.red.2010.02.002}
+  {}
+\coursereading{4}
+  {Kenneth L. Judd, Lilia Maliar and Serguei Maliar (2011), Numerically Stable and Accurate Stochastic Simulation Approaches for Solving Dynamic Economic Models. Quantitative Economics, 2(2), 173–210.}
+  {https://doi.org/10.3982/QE14}
+  {}
+\coursereading{5}
+  {Eric R. Young (2010), Solving the Incomplete Markets Model with Aggregate Uncertainty Using the Krusell–Smith Algorithm and Non-Stochastic Simulations. Journal of Economic Dynamics and Control, 34(1), 36–41.}
+  {https://doi.org/10.1016/j.jedc.2008.11.010}
+  {}
+\end{frame}
+% END MANAGED READINGS: week8_expectations
+
+\end{document}
