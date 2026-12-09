@@ -156,84 +156,84 @@
   {
     "objectID": "weeks/week_13/index.html",
     "href": "weeks/week_13/index.html",
-    "title": "ML computational literature — discussion session",
+    "title": "To be announced",
     "section": "",
-    "text": "ML Computational Literature — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_13/index.html#lecture",
     "href": "weeks/week_13/index.html#lecture",
-    "title": "ML computational literature — discussion session",
+    "title": "To be announced",
     "section": "",
-    "text": "ML Computational Literature — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_13/index.html#lab",
     "href": "weeks/week_13/index.html#lab",
-    "title": "ML computational literature — discussion session",
+    "title": "To be announced",
     "section": "Lab",
     "text": "Lab\nLab activities will be announced here."
   },
   {
     "objectID": "weeks/week_13/index.html#homework",
     "href": "weeks/week_13/index.html#homework",
-    "title": "ML computational literature — discussion session",
+    "title": "To be announced",
     "section": "Homework",
     "text": "Homework\nReadings and exercises will be announced here."
   },
   {
     "objectID": "weeks/week_11/index.html",
     "href": "weeks/week_11/index.html",
-    "title": "ML computational literature — reading session",
+    "title": "To be announced",
     "section": "",
-    "text": "ML Computational Literature — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_11/index.html#lecture",
     "href": "weeks/week_11/index.html#lecture",
-    "title": "ML computational literature — reading session",
+    "title": "To be announced",
     "section": "",
-    "text": "ML Computational Literature — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_11/index.html#lab",
     "href": "weeks/week_11/index.html#lab",
-    "title": "ML computational literature — reading session",
+    "title": "To be announced",
     "section": "Lab",
     "text": "Lab\nLab activities will be announced here."
   },
   {
     "objectID": "weeks/week_11/index.html#homework",
     "href": "weeks/week_11/index.html#homework",
-    "title": "ML computational literature — reading session",
+    "title": "To be announced",
     "section": "Homework",
     "text": "Homework\nReadings and exercises will be announced here."
   },
   {
     "objectID": "weeks/week_09/index.html",
     "href": "weeks/week_09/index.html",
-    "title": "Heterogeneous-agent applications",
+    "title": "To be announced",
     "section": "",
-    "text": "Heterogeneous-Agent Models · Download PDF"
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_09/index.html#lecture",
     "href": "weeks/week_09/index.html#lecture",
-    "title": "Heterogeneous-agent applications",
+    "title": "To be announced",
     "section": "",
-    "text": "Heterogeneous-Agent Models · Download PDF"
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_09/index.html#lab",
     "href": "weeks/week_09/index.html#lab",
-    "title": "Heterogeneous-agent applications",
+    "title": "To be announced",
     "section": "Lab",
     "text": "Lab\nLab activities will be announced here."
   },
   {
     "objectID": "weeks/week_09/index.html#homework",
     "href": "weeks/week_09/index.html#homework",
-    "title": "Heterogeneous-agent applications",
+    "title": "To be announced",
     "section": "Homework",
     "text": "Homework\nReadings and exercises will be announced here."
   },
@@ -268,7 +268,7 @@
   {
     "objectID": "weeks/week_05/index.html",
     "href": "weeks/week_05/index.html",
-    "title": "No class",
+    "title": "To be announced",
     "section": "",
     "text": "No class on November 4. The lecture and lab materials have moved to Week 6 (November 11)."
   },
@@ -333,7 +333,7 @@
     "href": "references.html",
     "title": "Readings and references",
     "section": "",
-    "text": "Kenneth L. Judd (1998), Numerical Methods in Economics. MIT Press. [Book]\nGareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani and Jonathan Taylor (2023), An Introduction to Statistical Learning: with Applications in Python. Springer. [Book]\nArthur Turrell, Coding for Economists. [Online book]\nRichard S. Sutton and Andrew G. Barto (2018), Reinforcement Learning: An Introduction. 2nd ed. MIT Press. [Book]\nDimitri P. Bertsekas (2019), Reinforcement Learning and Optimal Control. Athena Scientific. [Book]\nScott Chacon and Ben Straub, Pro Git. 2nd ed. [Book]\n\n\n\n\n\nFeng (2026), Foundations of Macroeconomics: ECON 282E, Fall 2026. [Online course]\nFeng (2026), AI for Economic Research: Dynamic Models, Language, and Agents. [Online course]\nThomas J. Sargent and John Stachurski, QuantEcon. [Online lectures] Includes Python Programming for Economics and Finance.\nDimitri P. Bertsekas and Yuchao Li (2025), Topics in Reinforcement Learning. CSE 691, Arizona State University. [Online course]\nHugging Face, Agents Course. [Documentation and teaching resources]\n\n\n\n\n\nJesús Fernández-Villaverde, Teaching: Computation and Macroeconomics. [Web resource]\nCarpeDiem (2026), AI Learning from Zero: practical agent tutorials. [Video series] Includes Agent cost-saving tips (Part 1): tokens and context. Includes Agent cost-saving tips (Part 2): context caching.\nCarpeDiem (2026), What should I do if the model feels less capable? [Video]\n\n\n\n\n\nGit, Reference. [Official documentation]\nGitHub, GitHub Docs. [Webpage]\nMicrosoft, Visual Studio Code Documentation. [Webpages]\nPython Software Foundation, Python.org and Python Documentation. [Webpages]\nGoogle, Colaboratory. [Online notebook service]\nNumPy Developers, NumPy User Guide. [Documentation]\nOpenAI, Agent and Codex documentation. [Documentation]\nAnthropic (2025), Effective context engineering for AI agents. [Technical article]\nMicrosoft, Visual Studio Code: agent and terminal documentation. [Documentation]\nModel Context Protocol contributors, Model Context Protocol documentation. [Documentation]\nAgent Skills contributors, Agent Skills documentation. [Documentation]\nAnthropic, Claude model and Claude Code documentation. [Documentation]\nGoogle, Gemini models and Gemini CLI documentation. [Documentation]\nxAI, Grok model documentation. [Documentation]\nDeepSeek, Model documentation. [Documentation]\nCursor, Cursor Agent documentation. [Documentation]\nGitHub, Copilot documentation. [Documentation]\nArtificial Analysis, Benchmarking methodology. [Web resource]\nAnthropic, Agent workflows and Agent Skills. [Documentation and teaching resources]\nAGENTS.md contributors, AGENTS.md. [Documentation and teaching resources]\nHugging Face, Tokenizers.\nHugging Face, How caching works.\nvLLM contributors, Automatic Prefix Caching.\nAnthropic, Prompt caching.\n\n\n\n\n\nS. Rao Aiyagari (1994), Uninsured Idiosyncratic Risk and Aggregate Saving. Quarterly Journal of Economics, 109(3), 659–684.\nWilbur John Coleman II (1990), Solving the Stochastic Growth Model by Policy-Function Iteration. Journal of Business & Economic Statistics, 8(1), 27–29.\nPer Krusell and Anthony A. Smith, Jr. (1998), Income and Wealth Heterogeneity in the Macroeconomy. Journal of Political Economy, 106(5), 867–896."
+    "text": "Kenneth L. Judd (1998), Numerical Methods in Economics. MIT Press. [Book]\nGareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani and Jonathan Taylor (2023), An Introduction to Statistical Learning: with Applications in Python. Springer. [Book]\nArthur Turrell, Coding for Economists. [Online book]\nRichard S. Sutton and Andrew G. Barto (2018), Reinforcement Learning: An Introduction. 2nd ed. MIT Press. [Book]\nDimitri P. Bertsekas (2019), Reinforcement Learning and Optimal Control. Athena Scientific. [Book]\nScott Chacon and Ben Straub, Pro Git. 2nd ed. [Book]\n\n\n\n\n\nFeng (2026), Foundations of Macroeconomics: ECON 282E, Fall 2026. [Online course]\nFeng (2026), AI for Economic Research: Dynamic Models, Language, and Agents. [Online course]\nThomas J. Sargent and John Stachurski, QuantEcon. [Online lectures] Includes Python Programming for Economics and Finance.\nDimitri P. Bertsekas and Yuchao Li (2025), Topics in Reinforcement Learning. CSE 691, Arizona State University. [Online course]\nHugging Face, Agents Course. [Documentation and teaching resources]\n\n\n\n\n\nJesús Fernández-Villaverde, Teaching: Computation and Macroeconomics. [Web resource]\nCarpeDiem (2026), AI Learning from Zero: practical agent tutorials. [Video series] Includes Agent cost-saving tips (Part 1): tokens and context. Includes Agent cost-saving tips (Part 2): context caching.\nCarpeDiem (2026), What should I do if the model feels less capable? [Video]\n\n\n\n\n\nGit, Reference. [Official documentation]\nGitHub, GitHub Docs. [Webpage]\nMicrosoft, Visual Studio Code Documentation. [Webpages]\nPython Software Foundation, Python.org and Python Documentation. [Webpages]\nGoogle, Colaboratory. [Online notebook service]\nNumPy Developers, NumPy User Guide. [Documentation]\nOpenAI, Agent and Codex documentation. [Documentation]\nAnthropic (2025), Effective context engineering for AI agents. [Technical article]\nMicrosoft, Visual Studio Code: agent and terminal documentation. [Documentation]\nModel Context Protocol contributors, Model Context Protocol documentation. [Documentation]\nAgent Skills contributors, Agent Skills documentation. [Documentation]\nAnthropic, Claude model and Claude Code documentation. [Documentation]\nGoogle, Gemini models and Gemini CLI documentation. [Documentation]\nxAI, Grok model documentation. [Documentation]\nDeepSeek, Model documentation. [Documentation]\nCursor, Cursor Agent documentation. [Documentation]\nGitHub, Copilot documentation. [Documentation]\nArtificial Analysis, Benchmarking methodology. [Web resource]\nAnthropic, Agent workflows and Agent Skills. [Documentation and teaching resources]\nAGENTS.md contributors, AGENTS.md. [Documentation and teaching resources]\nHugging Face, Tokenizers.\nHugging Face, How caching works.\nvLLM contributors, Automatic Prefix Caching.\nAnthropic, Prompt caching.\n\n\n\n\n\nS. Rao Aiyagari (1994), Uninsured Idiosyncratic Risk and Aggregate Saving. Quarterly Journal of Economics, 109(3), 659–684.\nWilbur John Coleman II (1990), Solving the Stochastic Growth Model by Policy-Function Iteration. Journal of Business & Economic Statistics, 8(1), 27–29.\nPer Krusell and Anthony A. Smith, Jr. (1998), Income and Wealth Heterogeneity in the Macroeconomy. Journal of Political Economy, 106(5), 867–896.\nGeorge Tauchen (1986), Finite State Markov-Chain Approximations to Univariate and Vector Autoregressions. Economics Letters, 20(2), 177–181.\nKaren A. Kopecky and Richard M. H. Suen (2010), Finite State Markov-Chain Approximations to Highly Persistent Processes. Review of Economic Dynamics, 13(3), 701–714.\nKenneth L. Judd, Lilia Maliar and Serguei Maliar (2011), Numerically Stable and Accurate Stochastic Simulation Approaches for Solving Dynamic Economic Models. Quantitative Economics, 2(2), 173–210.\nEric R. Young (2010), Solving the Incomplete Markets Model with Aggregate Uncertainty Using the Krusell–Smith Algorithm and Non-Stochastic Simulations. Journal of Economic Dynamics and Control, 34(1), 36–41."
   },
   {
     "objectID": "references.html#books-and-online-books",
@@ -368,7 +368,7 @@
     "href": "references.html#papers",
     "title": "Readings and references",
     "section": "",
-    "text": "S. Rao Aiyagari (1994), Uninsured Idiosyncratic Risk and Aggregate Saving. Quarterly Journal of Economics, 109(3), 659–684.\nWilbur John Coleman II (1990), Solving the Stochastic Growth Model by Policy-Function Iteration. Journal of Business & Economic Statistics, 8(1), 27–29.\nPer Krusell and Anthony A. Smith, Jr. (1998), Income and Wealth Heterogeneity in the Macroeconomy. Journal of Political Economy, 106(5), 867–896."
+    "text": "S. Rao Aiyagari (1994), Uninsured Idiosyncratic Risk and Aggregate Saving. Quarterly Journal of Economics, 109(3), 659–684.\nWilbur John Coleman II (1990), Solving the Stochastic Growth Model by Policy-Function Iteration. Journal of Business & Economic Statistics, 8(1), 27–29.\nPer Krusell and Anthony A. Smith, Jr. (1998), Income and Wealth Heterogeneity in the Macroeconomy. Journal of Political Economy, 106(5), 867–896.\nGeorge Tauchen (1986), Finite State Markov-Chain Approximations to Univariate and Vector Autoregressions. Economics Letters, 20(2), 177–181.\nKaren A. Kopecky and Richard M. H. Suen (2010), Finite State Markov-Chain Approximations to Highly Persistent Processes. Review of Economic Dynamics, 13(3), 701–714.\nKenneth L. Judd, Lilia Maliar and Serguei Maliar (2011), Numerically Stable and Accurate Stochastic Simulation Approaches for Solving Dynamic Economic Models. Quantitative Economics, 2(2), 173–210.\nEric R. Young (2010), Solving the Incomplete Markets Model with Aggregate Uncertainty Using the Krusell–Smith Algorithm and Non-Stochastic Simulations. Journal of Economic Dynamics and Control, 34(1), 36–41."
   },
   {
     "objectID": "getting-started.html",
@@ -452,7 +452,7 @@
     "href": "syllabus.html#schedule-20262027",
     "title": "Course syllabus",
     "section": "Schedule · 2026–2027",
-    "text": "Schedule · 2026–2027\n\n\nWeek 1 (Oct 7)\n\nLecture\n\nIntroduction to Markov Decision Processes (MDP)\n\nLab\n\nIntroduction to Git\nIntroduction to Python\nFirst Steps in Python: Markov Processes and Decisions (Colab)\n\nHomework\n\nSetting Up Git and Python\n\n\n\n\nWeek 2 (Oct 14)\n\nLecture\n\nValue Functions and the Bellman Equation\n\nLab\n\nPolicy Evaluation: Job Search and Consumption–Saving (Colab)\n\nHomework\n\nTBD\n\n\n\n\nWeek 3 (Oct 21)\n\nLecture\n\nQ Functions, Optimality, and Value Function Iteration\n\nLab\n\nLab 3 working folder (ZIP)\nLab 3: Value Function Iteration in VS Code\n\nHomework\n\nTBD\n\n\n\n\nWeek 4 (Oct 28)\n\nLecture\n\nPolicy Function Iteration (PFI)\n\nLab\n\nIntroduction to AI Agents\n\nHomework\n\nTBD\n\n\n\n\nWeek 5 (Nov 4)\nNo class on November 4. The lecture and lab materials have moved to Week 6 (November 11).\n\n\nWeek 6 (Nov 11)\n\nLecture\n\nMaze Example: Value and Policy Updates\nSimulation-Based Learning\nInteractive maze example (browser)\n\nLab\n\nAI Agents, Context, and Skills\n\nHomework\n\nCopilot exercise (ZIP)\n\n\n\n\nWeek 7 (Nov 18)\n\nLecture\n\nEuler Equations and Time Iteration\n\nLab\n\nLab 7 starter repository (GitHub)\n\nHomework\n\nTBD\n\n\n\n\nWeek 8 (Dec 9)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 9 (Dec 16)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 10 (Dec 23)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 11 (Jan 6)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 12 (Jan 13)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 13 (Jan 20)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 14 (Jan 27)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD"
+    "text": "Schedule · 2026–2027\n\n\nWeek 1 (Oct 7)\n\nLecture\n\nIntroduction to Markov Decision Processes (MDP)\n\nLab\n\nIntroduction to Git\nIntroduction to Python\nFirst Steps in Python: Markov Processes and Decisions (Colab)\n\nHomework\n\nSetting Up Git and Python\n\n\n\n\nWeek 2 (Oct 14)\n\nLecture\n\nValue Functions and the Bellman Equation\n\nLab\n\nPolicy Evaluation: Job Search and Consumption–Saving (Colab)\n\nHomework\n\nTBD\n\n\n\n\nWeek 3 (Oct 21)\n\nLecture\n\nQ Functions, Optimality, and Value Function Iteration\n\nLab\n\nLab 3 working folder (ZIP)\nLab 3: Value Function Iteration in VS Code\n\nHomework\n\nTBD\n\n\n\n\nWeek 4 (Oct 28)\n\nLecture\n\nPolicy Function Iteration (PFI)\n\nLab\n\nIntroduction to AI Agents\n\nHomework\n\nTBD\n\n\n\n\nWeek 5 (Nov 4)\nNo class on November 4. The lecture and lab materials have moved to Week 6 (November 11).\n\n\nWeek 6 (Nov 11)\n\nLecture\n\nMaze Example: Value and Policy Updates\nSimulation-Based Learning\nInteractive maze example (browser)\n\nLab\n\nAI Agents, Context, and Skills\n\nHomework\n\nCopilot exercise (ZIP)\n\n\n\n\nWeek 7 (Nov 18)\n\nLecture\n\nEuler Equations and Time Iteration\n\nLab\n\nLab 7 starter repository (GitHub)\n\nHomework\n\nTBD\n\n\n\n\nWeek 8 (Dec 9)\n\nLecture\n\nExpectations and Simulation\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 9 (Dec 16)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 10 (Dec 23)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 11 (Jan 6)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 12 (Jan 13)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 13 (Jan 20)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD\n\n\n\n\nWeek 14 (Jan 27)\n\nLecture\n\nTBD\n\nLab\n\nTBD\n\nHomework\n\nTBD"
   },
   {
     "objectID": "project.html",
@@ -618,112 +618,112 @@
   {
     "objectID": "weeks/week_08/index.html",
     "href": "weeks/week_08/index.html",
-    "title": "Reinforcement learning",
+    "title": "Expectations, simulation and the Aiyagari implementation",
     "section": "",
-    "text": "Reinforcement Learning · Download PDF"
+    "text": "Expectations and Simulation · Download PDF"
   },
   {
     "objectID": "weeks/week_08/index.html#lecture",
     "href": "weeks/week_08/index.html#lecture",
-    "title": "Reinforcement learning",
+    "title": "Expectations, simulation and the Aiyagari implementation",
     "section": "",
-    "text": "Reinforcement Learning · Download PDF"
+    "text": "Expectations and Simulation · Download PDF"
   },
   {
     "objectID": "weeks/week_08/index.html#lab",
     "href": "weeks/week_08/index.html#lab",
-    "title": "Reinforcement learning",
+    "title": "Expectations, simulation and the Aiyagari implementation",
     "section": "Lab",
     "text": "Lab\nLab activities will be announced here."
   },
   {
     "objectID": "weeks/week_08/index.html#homework",
     "href": "weeks/week_08/index.html#homework",
-    "title": "Reinforcement learning",
+    "title": "Expectations, simulation and the Aiyagari implementation",
     "section": "Homework",
     "text": "Homework\nReadings and exercises will be announced here."
   },
   {
     "objectID": "weeks/week_10/index.html",
     "href": "weeks/week_10/index.html",
-    "title": "Methods synthesis",
+    "title": "To be announced",
     "section": "",
-    "text": "Methods Synthesis — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_10/index.html#lecture",
     "href": "weeks/week_10/index.html#lecture",
-    "title": "Methods synthesis",
+    "title": "To be announced",
     "section": "",
-    "text": "Methods Synthesis — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_10/index.html#lab",
     "href": "weeks/week_10/index.html#lab",
-    "title": "Methods synthesis",
+    "title": "To be announced",
     "section": "Lab",
     "text": "Lab\nLab activities will be announced here."
   },
   {
     "objectID": "weeks/week_10/index.html#homework",
     "href": "weeks/week_10/index.html#homework",
-    "title": "Methods synthesis",
+    "title": "To be announced",
     "section": "Homework",
     "text": "Homework\nReadings and exercises will be announced here."
   },
   {
     "objectID": "weeks/week_12/index.html",
     "href": "weeks/week_12/index.html",
-    "title": "ML computational literature — methods session",
+    "title": "To be announced",
     "section": "",
-    "text": "ML Computational Literature — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_12/index.html#lecture",
     "href": "weeks/week_12/index.html#lecture",
-    "title": "ML computational literature — methods session",
+    "title": "To be announced",
     "section": "",
-    "text": "ML Computational Literature — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_12/index.html#lab",
     "href": "weeks/week_12/index.html#lab",
-    "title": "ML computational literature — methods session",
+    "title": "To be announced",
     "section": "Lab",
     "text": "Lab\nLab activities will be announced here."
   },
   {
     "objectID": "weeks/week_12/index.html#homework",
     "href": "weeks/week_12/index.html#homework",
-    "title": "ML computational literature — methods session",
+    "title": "To be announced",
     "section": "Homework",
     "text": "Homework\nReadings and exercises will be announced here."
   },
   {
     "objectID": "weeks/week_14/index.html",
     "href": "weeks/week_14/index.html",
-    "title": "Course session",
+    "title": "To be announced",
     "section": "",
-    "text": "Course Session — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_14/index.html#lecture",
     "href": "weeks/week_14/index.html#lecture",
-    "title": "Course session",
+    "title": "To be announced",
     "section": "",
-    "text": "Course Session — slides forthcoming."
+    "text": "Slides will be announced here."
   },
   {
     "objectID": "weeks/week_14/index.html#lab",
     "href": "weeks/week_14/index.html#lab",
-    "title": "Course session",
+    "title": "To be announced",
     "section": "Lab",
     "text": "Lab\nLab activities will be announced here."
   },
   {
     "objectID": "weeks/week_14/index.html#homework",
     "href": "weeks/week_14/index.html#homework",
-    "title": "Course session",
+    "title": "To be announced",
     "section": "Homework",
     "text": "Homework\nReadings and exercises will be announced here."
   },
