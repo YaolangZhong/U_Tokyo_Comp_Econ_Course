@@ -8,7 +8,7 @@
 
 - **Lab**
 
-    - Materials to be announced.
+    - [Lab 8 code repository (GitHub)](https://github.com/YaolangZhong/course-repo-demo)
 
 - **Homework**
 
