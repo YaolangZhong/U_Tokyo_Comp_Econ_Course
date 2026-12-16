@@ -13,13 +13,13 @@ The grade is **100% a replication project**: implement the main computational me
 | **Wednesday, January 20, 2027** | Presentations, first session. |
 | **Wednesday, January 27, 2027** | Presentations, second session. |
 
-Teaching assistant: [Hao Yuan](mailto:yuanhao@g.ecc.u-tokyo.ac.jp).
+Teaching assistant: Hao Yuan (<yuanhao@g.ecc.u-tokyo.ac.jp>).
 
 ## Choose a paper
 
 Choose from the [project paper list (Dropbox)](https://www.dropbox.com/scl/fo/cu8c6boocei4h5a5j4c87/AKU7vhpYaMO4uB6gt8VBiOA?rlkey=7e204n6e35wl3we6mtpe3pfrv&dl=0): `Paper_List.md` gives each paper's field and difficulty, and the `Papers` folder holds the PDFs. The list may be updated; check its date.
 
-For a paper not on the list, first email [Yaolang Zhong](mailto:yaolang.zhong@e.u-tokyo.ac.jp) with the paper attached for approval, then confirm with the teaching assistant.
+For a paper not on the list, first email Yaolang Zhong (<yaolang.zhong@e.u-tokyo.ac.jp>) with the paper attached for approval, then confirm with the teaching assistant.
 
 ## Submission
 
