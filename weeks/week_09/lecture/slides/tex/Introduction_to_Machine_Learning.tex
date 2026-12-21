@@ -1,0 +1,464 @@
+% Canonical editable slide source.
+\newcommand{\CourseTemplatePath}{../../../../../templates/slides/}
+\input{\CourseTemplatePath course_preamble.tex}
+\title[Introduction to Machine Learning]{Lecture: Introduction to Machine Learning}
+\newcommand{\E}{\mathbb E}
+\usetikzlibrary{decorations.pathreplacing}
+\tikzset{flow/.style={-{Stealth[length=2mm]},draw=SessionCharcoal,line width=.8pt},
+  state/.style={draw=SessionTeal,fill=SessionTealLight,rounded corners=1mm,align=center,minimum height=10mm,inner sep=2.2mm},
+  secondary/.style={draw=SessionMuted,fill=SessionBlueGrayLight,rounded corners=1mm,align=center,minimum height=10mm,inner sep=2.2mm},
+  op/.style={draw=SessionTeal,fill=SessionTealLight,rounded corners=1mm,align=center,inner sep=1.4mm,font=\small},
+  leaf/.style={draw=SessionMuted,fill=SessionBlueGrayLight,rounded corners=1mm,inner sep=1.2mm,font=\small},
+  back/.style={-{Stealth[length=2mm]},draw=SessionTeal,line width=.8pt},
+  edgelab/.style={font=\scriptsize,text=SessionTeal,fill=SessionPaper,inner sep=1pt}}
+% Simulated numbers quoted on slides (generated with the figures).
+\input{figures/ml_numbers.tex}
+\begin{document}
+
+\makecoursetitle
+
+\begin{frame}{Lecture Overview}
+\begin{itemize}
+\item \textbf{1. Learning from Data}
+  \begin{itemize}
+  \item Hypothesis classes, loss and training
+  \item Three learning problems
+  \end{itemize}
+\item \textbf{2. Supervised Learning}
+  \begin{itemize}
+  \item Linear regression for wages and logistic regression for loan default
+  \item Decision thresholds and confusion matrices
+  \item Prediction error, data splits and four-fold cross-validation
+  \end{itemize}
+\item \textbf{3. Unsupervised Learning}
+  \begin{itemize}
+  \item k-means clustering, principal components and density estimation
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+% ================================================================ 1. What is machine learning
+\begin{frame}{1.1\quad What Is Machine Learning?}
+A learning task specifies an observation \(\modelvar{z}\), a rule \(\modelvar{f_\theta}\) and a loss \(\modelvar{\ell(\theta;z)}\).
+\begin{itemize}
+\item The \term{hypothesis class} \(\modelvar{\mathcal F=\{f_\theta:\theta\in\Theta\}}\) contains the rules we can choose.
+\item Minimize \term{population risk} over \(\modelvar{\mathcal F}\) for a fixed data distribution \(\modelvar{P}\).
+\end{itemize}
+\[
+L(\theta)=\E_{Z\sim P}[\ell(\theta;Z)],\qquad
+\theta^\star\in\argmin_{\theta\in\Theta} L(\theta).
+\]
+When \(\modelvar{P}\) is unknown, \term{empirical risk minimization} replaces expected loss on a new observation with the average loss on the sample \(\modelvar{z_1,\ldots,z_n}\).
+\[
+\hat L_n(\theta)=\frac1n\sum_{i=1}^n\ell(\theta;z_i),\qquad
+\hat\theta\in\argmin_{\theta\in\Theta}\hat L_n(\theta).
+\]
+\vspace{-2mm}
+\begin{center}
+\begin{tikzpicture}[box/.style={rounded corners=1mm,align=center,minimum height=9mm,text width=2.5cm,inner sep=1mm,font=\small}]
+\node[box,draw=SessionMuted,fill=SessionBlueGrayLight] (f) at (0,0) {\textbf{Population}\\unknown \(P\)};
+\node[box,draw=SessionMuted,fill=SessionBlueGrayLight] (d) at (3.4,0) {\textbf{Data}\\\(z_1,\dots,z_n\)};
+\node[box,draw=SessionTeal,fill=SessionTealLight] (t) at (6.8,0) {\textbf{Training}\\choose \(\hat\theta\in\Theta\)};
+\node[box,draw=SessionRed,fill=SessionRedLight] (r) at (10.2,0) {\textbf{Fitted rule}\\\(f_{\hat\theta}\)};
+\draw[flow] (f)--(d); \draw[flow] (d)--(t); \draw[flow] (t)--(r);
+\end{tikzpicture}
+\end{center}
+\vspace{-1mm}
+In reinforcement learning, the rule itself affects which observations the agent collects.
+\end{frame}
+
+\begin{frame}{1.2\quad Three Problem Types}
+What does each observation \(\modelvar{z}\) contain, and what do we want to learn?
+\begin{itemize}
+\item \term{Supervised learning} learns to predict labels from features \(\modelvar{x}\).
+  \begin{itemize}
+  \item \term{Regression} uses \(\modelvar{z=(x,y)}\) with a numerical label \(\modelvar{y}\).
+  \item \term{Classification} uses \(\modelvar{z=(x,d)}\) with a categorical label \(\modelvar{d}\).
+  Two classes give the binary case \(\modelvar{d\in\{0,1\}}\).
+  \end{itemize}
+\medskip
+\item \term{Unsupervised learning} discovers structure in unlabeled data \(\modelvar{z=x}\).
+\medskip
+\item \term{Reinforcement learning} uses transitions \(\modelvar{z=(s,a,r,s')}\) from interaction with the environment to learn a policy \(\modelvar{\sigma}\) that maximizes expected return.
+\end{itemize}
+\end{frame}
+
+% ================================================================ 2. Supervised learning
+\begin{frame}{2.1\quad Regression (1/2): Workers and Wages}
+Suppose we observe 600 workers. Each row records two features and a numerical label.
+\par\medskip
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.46\textwidth}
+\centering\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Worker & \(x_{i1}\) & \(x_{i2}\) & \(y_i\)\\
+\midrule
+1 & \MLone\\
+2 & \MLtwo\\
+3 & \MLthree\\
+\textcolor{SessionRed}{\textbf{New}} & 57.36 & 14.10 & \textcolor{SessionRed}{\textbf{?}}\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{.52\textwidth}
+\small
+\begin{itemize}
+\item \term{Parental income} \(\modelvar{x_{i1}}\) measures annual income in thousands of dollars.
+\item \term{Schooling} \(\modelvar{x_{i2}}\) measures years of education.
+\item The \term{label} \(\modelvar{y_i=\ln w_i}\) is the natural log of worker \(\modelvar{i}\)'s hourly pay in dollars.
+\end{itemize}
+\end{column}
+\end{columns}
+\par\medskip
+\begin{conceptbox}
+\raggedright \courseexample{New worker.} Using schooling alone, what log hourly wage would we predict for someone with \(\modelvar{14.10}\) years of education?
+\end{conceptbox}
+\end{frame}
+
+\begin{frame}{2.1\quad Regression (2/2): Predicting a Mean}
+What is the mean log wage for workers with \(\modelvar{x}\) years of schooling?
+\par\medskip
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.52\textwidth}
+\small
+\term{Population target}. At each \(\modelvar{x}\), expected squared loss over all real predictions is minimized by the conditional mean
+\[
+f(x)=\E[Y\mid X_2=x].
+\]
+\term{Model and loss}. Fit a line \(\modelvar{q=f_\theta(x)=\theta_0+\theta_1x}\) by minimizing average squared loss for the \(\modelvar{\MLtrainN}\) training workers.
+\[
+\ell(\theta;(x,y))=(y-q)^2.
+\]
+The fitted line can miss the bend in \(\modelvar{f}\).
+\end{column}
+\begin{column}{.46\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/ml_conditional_mean.pdf}
+\par{\footnotesize \courseexample{New worker.} \(\modelvar{f_{\hat\theta}(14.10)\approx \MLnewMean}\).}
+\end{column}
+\end{columns}
+\par\medskip
+\small\courseexample{Group estimate.} The \(\modelvar{\MLsliceN}\) training workers with \(\modelvar{15.7}\) to \(\modelvar{16.3}\) years of schooling have mean log wage \(\modelvar{\MLsliceMean}\). This estimates the interval mean and approximates \(\modelvar{f(16)=3.36}\).
+\end{frame}
+
+\begin{frame}{2.2\quad Classification (1/2): Borrowers and Loan Default}
+Consider a separate dataset of 600 borrowers. Each loan has a binary outcome.
+\par\medskip
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.46\textwidth}
+\centering\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Borrower & Income & \(x_i\) & \(d_i\)\\
+\midrule
+1 & \MLloanOne\\
+2 & \MLloanTwo\\
+3 & \MLloanThree\\
+\textcolor{SessionRed}{\textbf{New}} & 55,000 & 0.350 & \textcolor{SessionRed}{\textbf{?}}\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{.52\textwidth}
+\small
+\begin{itemize}
+\item Annual income is measured in dollars.
+\item The \term{debt-to-income ratio} \(\modelvar{x_i}\) divides monthly debt payments by gross monthly income.
+\item The \term{label} \(\modelvar{d_i}\) equals \(\modelvar{1}\) if borrower \(\modelvar{i}\) defaults within one year and \(\modelvar{0}\) otherwise.
+\end{itemize}
+\end{column}
+\end{columns}
+\par\medskip
+\begin{conceptbox}
+\raggedright \courseexample{New borrower.} Monthly debt payments take up \(\modelvar{35\%}\) of gross monthly income. Using this ratio alone, what is the probability of default within a year?
+\end{conceptbox}
+\end{frame}
+
+\begin{frame}{2.2\quad Classification (2/2): Predicting a Probability}
+What is the one-year default probability for a borrower with debt-to-income ratio \(\modelvar{x}\)?
+\par\medskip
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.52\textwidth}
+\small
+\term{Population target}. At each \(\modelvar{x}\), expected log loss over all probability forecasts is minimized by the conditional probability
+\[
+f(x)=\Pr(D=1\mid X=x).
+\]
+\term{Model and loss}. Fit a \term{sigmoid} \(\modelvar{p=f_\theta(x)=1/(1+e^{-(\theta_0+\theta_1 x)})}\) by minimizing average log loss for the \(\modelvar{\MLtrainN}\) training borrowers.
+\[
+\ell(\theta;(x,d))=-d\log p-(1-d)\log(1-p).
+\]
+This \term{logistic regression} approximates \(\modelvar{f}\).
+\end{column}
+\begin{column}{.46\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/ml_logistic.pdf}
+\par{\footnotesize \courseexample{New borrower.} \(\modelvar{f_{\hat\theta}(0.35)\approx \MLnewProb}\).}
+\end{column}
+\end{columns}
+\par\medskip
+\small\courseexample{Group estimate.} Of the \(\modelvar{\MLbandN}\) training borrowers with ratios from \(\modelvar{0.32}\) to \(\modelvar{0.38}\), \(\modelvar{\MLbandDefaults}\) defaulted. Their share \(\modelvar{\MLbandDefaults/\MLbandN\approx\MLbandShare}\) estimates the interval probability and approximates \(\modelvar{f(0.35)}\).
+\end{frame}
+
+\begin{frame}{2.3\quad Classification Decisions (1/2): Choosing a Threshold}
+\small
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+Threshold the \term{predicted probability} \(\modelvar{p=f_{\hat\theta}(x)}\) to obtain the \term{predicted class} \(\modelvar{\hat D}\).
+\[
+\begin{aligned}
+p\ge\tau &\ \Longrightarrow\ \hat D=1\quad\text{predict default}\quad &&\text{decline the loan}\\
+p<\tau &\ \Longrightarrow\ \hat D=0\quad\text{predict no default}\quad &&\text{approve the loan}
+\end{aligned}
+\]
+The \term{actual outcome} is \(\modelvar{D=1}\) for default within a year and \(\modelvar{D=0}\) for no default.
+\begin{itemize}\small
+\item \term{False positive} (FP). Predict default, observe no default. Cost \(\modelvar{C_{FP}}\) is forgone profit.
+\item \term{False negative} (FN). Predict no default, observe default. Cost \(\modelvar{C_{FN}}\) is the credit loss.
+\end{itemize}
+\small For fixed positive error costs and zero cost for correct predictions, decline when
+\[
+\underbrace{(1-p)C_{FP}}_{\text{expected cost of declining}}
+\ \le\ \underbrace{p\,C_{FN}}_{\text{expected cost of approving}}
+\quad\Longleftrightarrow\quad
+p\ge\tau=\frac{C_{FP}}{C_{FP}+C_{FN}}.
+\]
+\begin{conceptbox}
+\raggedright\small \courseexample{New borrower.} \(\modelvar{p\approx\MLnewProb}\). Equal costs: approve (\(\modelvar{\tau=0.5}\)). \(\modelvar{C_{FN}=4C_{FP}}\): decline (\(\modelvar{\tau=0.2}\)).
+\end{conceptbox}
+\smallskip
+{\footnotesize FP and FN resemble Type I and II errors for \(\modelvar{H_0:D=0}\). The threshold does not set a significance level.\par}
+\end{frame}
+
+\begin{frame}{2.3\quad Classification Decisions (2/2): Confusion Matrix}
+Of 600 past loans, use \(\modelvar{\MLtrainN}\) for fitting, \(\modelvar{\MLvalidationN}\) for validation and \(\modelvar{\MLtestN}\) for testing (Section~2.4).
+\par\smallskip
+For each validation loan, set \(\modelvar{\hat D=1}\) if \(\modelvar{p\ge0.2}\) and \(\modelvar{\hat D=0}\) otherwise. The \term{confusion matrix} compares predictions \(\modelvar{\hat D}\) with actual outcomes \(\modelvar{D}\).
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.55\textwidth}
+\centering
+\begin{tikzpicture}[cell/.style={draw=SessionLine,minimum width=2.45cm,minimum height=1.04cm,inner sep=.4mm,align=center,font=\footnotesize},font=\footnotesize]
+\fill[SessionGold!25] (-1.225,-1.56) rectangle (1.225,.52);
+\fill[SessionTealLight] (-1.225,-.52) rectangle (3.675,.52);
+\fill[SessionTeal!30] (-1.225,-.52) rectangle (1.225,.52);
+\node[cell] at (0,0) {\textbf{True positive}\\TP \(=\MLTP\)};
+\node[cell] at (2.45,0) {\textbf{False negative}\\FN \(=\MLFN\)};
+\node[cell] at (0,-1.04) {\textbf{False positive}\\FP \(=\MLFP\)};
+\node[cell] at (2.45,-1.04) {\textbf{True negative}\\TN \(=\MLTN\)};
+\node[align=center,font=\scriptsize] at (0,.96) {\textbf{Predicted default}\\\(\hat D=1\)};
+\node[align=center,font=\scriptsize] at (2.45,.96) {\textbf{Predicted no default}\\\(\hat D=0\)};
+\node at (4.21,.96) {\textbf{Total}};
+\node[anchor=east] at (-1.26,.96) {\textbf{Actual}};
+\node[anchor=east,align=right] at (-1.26,0) {Default\\\(D=1\)};
+\node[anchor=east,align=right] at (-1.26,-1.04) {No default\\\(D=0\)};
+\node[anchor=east] at (-1.26,-1.85) {\textbf{Total}};
+\node at (4.21,0) {\textbf{\MLpositive}};
+\node at (4.21,-1.04) {\textbf{\MLnegative}};
+\node at (0,-1.85) {\textbf{\MLflagged}};
+\node at (2.45,-1.85) {\textbf{\the\numexpr\MLTN+\MLFN\relax}};
+\node at (4.21,-1.85) {\textbf{\MLvalidationN}};
+\end{tikzpicture}
+\end{column}
+\begin{column}{.44\textwidth}
+\small
+\term{Precision}. What share of predicted defaults actually occurred?\\
+\(\modelvar{TP/(TP+FP)=\MLTP/\MLflagged}\)
+\par\smallskip
+\term{Recall}. What share of actual defaults did we correctly predict?\\
+\(\modelvar{TP/(TP+FN)=\MLTP/\MLpositive}\)
+\par\smallskip
+\term{Accuracy}. What share of all predictions are correct?\\
+\(\modelvar{(TP+TN)/n=(\MLTP+\MLTN)/\MLvalidationN=\MLcorrect/\MLvalidationN}\)
+\end{column}
+\end{columns}
+\par\smallskip
+\small Accuracy can be misleading. Predicting no default for everyone gives accuracy \(\modelvar{\MLnegative/\MLvalidationN}\) and recall \(\modelvar{0/\MLpositive=0}\). With costs \(\modelvar{C_{FP}=1}\) and \(\modelvar{C_{FN}=4}\), lowering the threshold from \(\modelvar{0.5}\) to \(\modelvar{0.2}\) cuts validation cost from \(\modelvar{\MLequalCost}\) to \(\modelvar{\MLFP+4\times\MLFN=\MLcost}\).
+\end{frame}
+
+\begin{frame}{2.4\quad Evaluating Predictions (1/3): Error on New Data}
+Why can training loss underestimate prediction error on new data?
+
+\medskip
+A flexible model can fit noise in the training sample. That noise need not recur in new data.
+\[
+\text{Generalization gap}
+=\underbrace{L(\hat\theta)}_{\text{expected loss on new data}}
+-\underbrace{\hat L_n(\hat\theta)}_{\text{training loss}}.
+\]
+For i.i.d.\ data and a fixed model class, the minimum training loss is optimistic on average. The gap can be positive or negative in one sample.
+
+\medskip
+\begin{conceptbox}
+Fit on the \term{training set}. Choosing a model on the \term{validation set} can make its loss look too low. Evaluate the chosen model on an independent \term{test set}.
+\end{conceptbox}
+\end{frame}
+
+\begin{frame}{2.4\quad Evaluating Predictions (2/3): A Single Split}
+Split each sample separately. Fit the line on workers and the sigmoid on borrowers.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,lab/.style={font=\small,align=center},job/.style={font=\scriptsize,align=center}]
+\fill[SessionTealLight,draw=SessionTeal,line width=.8pt] (0,0) rectangle (6.6,1);
+\fill[SessionBlueGrayLight,draw=SessionMuted,line width=.8pt] (6.6,0) rectangle (8.8,1);
+\fill[SessionRedLight,draw=SessionRed,line width=.8pt] (8.8,0) rectangle (11,1);
+\node[lab] at (3.3,.5) {\textbf{Training}\\\MLtrainN\ observations};
+\node[lab] at (7.7,.5) {\textbf{Validation}\\\MLvalidationN};
+\node[lab] at (9.9,.5) {\textbf{Test}\\\MLtestN};
+\draw[decorate,decoration={brace,amplitude=5pt},SessionCharcoal] (0,1.12)--(11,1.12) node[midway,above=5pt,font=\small] {600 observations per dataset};
+\node[job,text width=6.2cm,anchor=north] at (3.3,-.1) {fit the model};
+\node[job,text width=2.1cm,anchor=north] at (7.7,-.1) {compare models};
+\node[job,text width=2.1cm,anchor=north] at (9.9,-.1) {final evaluation};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}\small
+\item \textbf{Split} each dataset before fitting. Assign each person to exactly one set.
+\item \textbf{Train} each model and fit any preprocessing on the training set alone. Apply the same preprocessing parameters to validation and test data.
+\item \textbf{Validate} wage models with mean squared error and default probabilities with log loss. Assess classifications at \(\modelvar{\tau=0.2}\) using the confusion matrix.
+\item \textbf{Test} each final rule once on the independent test set after all decisions are fixed.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{2.4\quad Evaluating Predictions (3/3): Four-Fold Cross-Validation}
+Start with the same 360/120 split, then rotate the validation group.
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.52\textwidth}
+\small
+\begin{enumerate}
+\item Divide the 480 non-test workers into four \term{folds} of 120. Hold out each fold once.
+\item Refit any preprocessing and the coefficients of the same linear model on the other 360 workers.
+\item Apply that preprocessing to the 120 held-out workers and compute \(\modelvar{\mathrm{MSE}_k}\) for fold \(\modelvar{k}\).
+\end{enumerate}
+\[
+\mathrm{CV}=\frac{1}{4}\sum_{k=1}^4\mathrm{MSE}_k=\MLcvMSE.
+\]
+\end{column}
+\begin{column}{.46\textwidth}
+\centering
+\vspace{2mm}
+\begin{tikzpicture}[x=1.02cm,y=.65cm]
+\foreach \r in {1,...,4}{
+  \node[font=\scriptsize,anchor=east,text=SessionMuted] at (-.1,-\r+.5) {fit \r};
+  \foreach \c in {1,...,4}{
+    \ifnum\c=\numexpr5-\r\relax
+      \fill[SessionTeal,draw=SessionPaper,line width=1pt] (\c-1,-\r) rectangle (\c,-\r+1);
+    \else
+      \fill[SessionBlueGrayLight,draw=SessionPaper,line width=1pt] (\c-1,-\r) rectangle (\c,-\r+1);
+    \fi}}
+\draw[decorate,decoration={brace,amplitude=4pt},SessionCharcoal] (0,.15)--(4,.15) node[midway,above=4pt,font=\scriptsize] {480 workers, 4 folds of 120};
+\fill[SessionRedLight,draw=SessionRed] (4.35,-4) rectangle (5.35,0);
+\node[font=\scriptsize,text=SessionRed,rotate=90] at (4.85,-2) {test: 120, kept aside};
+\node[font=\scriptsize,anchor=west] at (-.6,-4.6) {\tikz\fill[SessionTeal] (0,0) rectangle (.25,.18); validation fold\quad \tikz\fill[SessionBlueGrayLight] (0,0) rectangle (.25,.18); fitting folds};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\small Refit any preprocessing and the line on all 480 non-test workers. Apply both to the 120 independent test workers for a single final evaluation.
+\end{frame}
+
+% ================================================================ 3. Unsupervised learning
+\begin{frame}{3.1\quad Learning Without Labels}
+What can we learn about the same workers without observing their wages?
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.65\textwidth}
+\small
+\term{Unsupervised learning} looks for structure in the features without using outcome labels.
+\par\medskip
+{\footnotesize\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth} >{\raggedright\arraybackslash}p{.27\linewidth} Y l@{}}
+\toprule
+\textbf{Question} & \textbf{Task} & \textbf{Method} & \textbf{Loss}\\
+\midrule
+Which workers are similar? & Clustering & \(k\)-means & \(\lVert x_i-\nu_{g(i)}\rVert^2\)\\
+\addlinespace
+Can one index capture both features? & Dimensionality reduction & Principal components & \(\lVert x_i-\hat x_i\rVert^2\)\\
+\addlinespace
+Which values are common? & Density estimation (fit a PDF) & Kernel density estimation & \(-\log\hat p(x_{\text{new}})\)\\
+\bottomrule
+\end{tabularx}}
+\end{column}
+\begin{column}{.33\textwidth}
+\centering
+\vspace{1mm}
+\includegraphics[width=.95\linewidth]{figures/ml_unlabeled_scatter.pdf}
+\par{\scriptsize\color{SessionMuted} For these plots, subtract the training mean of each feature and divide by its training standard deviation (SD). Red marks worker \MLhouseholdID.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{3.2\quad k-Means Clustering}
+\term{k-means}: split the observations into \(\modelvar{J}\) groups so that each lies close to its group's centre.
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.53\textwidth}
+\small
+\[\min_{\nu_1,\dots,\nu_J,\;g}\ \sum_{i=1}^{n}\big\lVert x_i-\nu_{g(i)}\big\rVert^2.\]
+\vspace{-5mm}
+\begin{itemize}
+\item \(\modelvar{\nu_j}\): the centre (\term{centroid}) of group \(\modelvar{j}\); \(\modelvar{g(i)}\): the group of observation \(\modelvar{i}\); \(\modelvar{\lVert\cdot\rVert}\): distance.
+\item Repeat until nothing changes: assign each observation to its nearest centre; move each centre to its members' mean.
+\item Can stop at a local minimum: restart from several initial centres.
+\item Standardize first: distances depend on units.
+\end{itemize}
+\end{column}
+\begin{column}{.45\textwidth}
+\centering
+\vspace{1mm}
+\includegraphics[width=.95\linewidth]{figures/ml_kmeans.pdf}
+\par{\scriptsize\color{SessionMuted} \(\modelvar{J=3}\) centroids and their regions. One continuous cloud: groups need not be real types.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{3.3\quad Principal Components}
+\term{Principal component analysis}: the direction along which the data vary most.
+\[u_1=\argmin_{\lVert u\rVert=1}\ \sum_{i=1}^{n}\big\lVert x_i-u\,u^\top x_i\big\rVert^2.\]
+\vspace{-3mm}
+\begin{center}
+\includegraphics[height=2.6cm]{figures/ml_pca.pdf}
+\end{center}
+\vspace{-4mm}
+\begin{itemize}
+\item \(\modelvar{u}\): a direction of length one; \(\modelvar{u\,u^\top x_i}\): the closest point to \(\modelvar{x_i}\) on that line (\term{projection}).
+\item Left: the first component, a common index of parental income and schooling, explains \(\modelvar{\MLpcOnePercent\%}\) of the variance.
+\item Right: ten variables with two unobserved common drivers; two components explain \(\modelvar{\MLscreeTwoPercent\%}\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{3.4\quad Density Estimation}
+\term{Kernel density estimation (KDE)} averages kernels centred on the data points.
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.53\textwidth}
+\small
+\[\hat p_\omega(x)=\frac{1}{n\omega}\sum_{i=1}^{n}\kappa\Big(\frac{x-x_i}{\omega}\Big).\]
+\vspace{-5mm}
+\begin{itemize}
+\item The \term{kernel} \(\modelvar{\kappa}\) is the standard normal density in this example.
+\item The \term{bandwidth} \(\modelvar{\omega}\) is a hyperparameter we tune to control smoothing.
+\item Silverman's rule uses the sample standard deviation \(\modelvar{s}\) to set our baseline bandwidth \(\modelvar{\omega=1.06s\,n^{-1/5}\approx\MLsilvermanBandwidth}\) years.
+\item The plot compares three bandwidths. Relative to \(\modelvar{\omega}\), \(\modelvar{\omega/4}\) shows more noise and \(\modelvar{4\omega}\) can hide peaks.
+\end{itemize}
+\end{column}
+\begin{column}{.45\textwidth}
+\centering
+\vspace{1mm}
+\includegraphics[width=.95\linewidth]{figures/ml_kde.pdf}
+\par{\scriptsize\color{SessionMuted} Based on \(\modelvar{\MLkdeN}\) training observations. The dashed curve is the assumed population density.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% BEGIN MANAGED READINGS: week9_ml
+\begin{frame}[t]{References and Further Reading}
+\coursereading{1}
+  {Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani and Jonathan Taylor (2023), An Introduction to Statistical Learning: with Applications in Python. Springer. [Book]}
+  {https://www.statlearning.com/}
+  {\begin{itemize}
+\item \href{https://www.statlearning.com/}{Chapters 2–5 and 12}
+\end{itemize}}
+\coursereading{2}
+  {Sendhil Mullainathan and Jann Spiess (2017), Machine Learning: An Applied Econometric Approach. Journal of Economic Perspectives, 31(2), 87–106.}
+  {https://doi.org/10.1257/jep.31.2.87}
+  {}
+\end{frame}
+% END MANAGED READINGS: week9_ml
+
+\end{document}

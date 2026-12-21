@@ -119,7 +119,7 @@
 
 - **Lecture**
 
-    - Materials to be announced.
+    - [Introduction to Machine Learning](week_09/lecture/slides/pdf/Introduction_to_Machine_Learning.pdf)
 
 - **Lab**
 

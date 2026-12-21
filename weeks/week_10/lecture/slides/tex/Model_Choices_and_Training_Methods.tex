@@ -1,0 +1,295 @@
+% Canonical editable slide source.
+\newcommand{\CourseTemplatePath}{../../../../../templates/slides/}
+\input{\CourseTemplatePath course_preamble.tex}
+\title[Model Choices and Training Methods]{Lecture: Model Choices and Training Methods}
+\newcommand{\E}{\mathbb E}
+\usetikzlibrary{decorations.pathreplacing}
+\tikzset{flow/.style={-{Stealth[length=2mm]},draw=SessionCharcoal,line width=.8pt},
+  state/.style={draw=SessionTeal,fill=SessionTealLight,rounded corners=1mm,align=center,minimum height=10mm,inner sep=2.2mm},
+  secondary/.style={draw=SessionMuted,fill=SessionBlueGrayLight,rounded corners=1mm,align=center,minimum height=10mm,inner sep=2.2mm},
+  op/.style={draw=SessionTeal,fill=SessionTealLight,rounded corners=1mm,align=center,inner sep=1.4mm,font=\small},
+  leaf/.style={draw=SessionMuted,fill=SessionBlueGrayLight,rounded corners=1mm,inner sep=1.2mm,font=\small},
+  back/.style={-{Stealth[length=2mm]},draw=SessionTeal,line width=.8pt},
+  edgelab/.style={font=\scriptsize,text=SessionTeal,fill=SessionPaper,inner sep=1pt}}
+% Simulated numbers quoted on slides (generated with the figures).
+\input{figures/ml_numbers.tex}
+\begin{document}
+
+\makecoursetitle
+
+\begin{frame}{Lecture Overview}
+\begin{itemize}
+\item \textbf{1. Model Choices}
+  \begin{itemize}
+  \item Hinge features, overfitting, bias and variance
+  \item Ridge and lasso
+  \item Feedforward neural networks and deep networks
+  \end{itemize}
+\item \textbf{2. Training Methods}
+  \begin{itemize}
+  \item Gradient descent and backpropagation
+  \item Minibatches and early stopping
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+% ================================================================ 1. Model choices
+\begin{frame}{1.1\quad Lines and Hinge Features}
+A line has one slope. What if log wage rises faster after \(\modelvar{\xi}\) years of schooling?
+\par\medskip
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.48\textwidth}
+\centering
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0] (plot) at (0,0) {\includegraphics[width=\linewidth]{figures/ml_hinge_fit.pdf}};
+\begin{scope}[x={(plot.south east)},y={(plot.north west)}]
+\draw[flow] (.27,.52) node[above,edgelab]{slope 0.093} -- (.32,.36);
+\draw[flow] (.69,.89) node[above,edgelab]{slope 0.168} -- (.79,.697);
+\end{scope}
+\end{tikzpicture}
+\par{\scriptsize\color{SessionMuted} The teal line gets steeper at the \term{knot} \(\modelvar{\xi}\) without a jump.}
+\end{column}
+\begin{column}{.50\textwidth}
+\small
+Fix \(\modelvar{\xi=\MLhingeKnot}\) at the training median. The \term{hinge feature} is zero up to the knot and rises one-for-one thereafter.
+\[
+f_\theta(x)=\theta_0+\theta_1 x+\theta_2\underbrace{\max(0,x-\xi)}_{\text{hinge feature}}.
+\]
+\begin{itemize}
+\item \(\modelvar{\theta_0}\) is the intercept. The slope changes from \(\modelvar{\theta_1}\) to \(\modelvar{\theta_1+\theta_2}\).
+\item With the knot fixed, the model is linear in \(\modelvar{\theta}\) even when nonlinear in \(\modelvar{x}\).
+\end{itemize}
+\end{column}
+\end{columns}
+\medskip
+\small \term{Training} fits \(\modelvar{\theta}\) by least squares. \term{Model selection} chooses the number of hinges.
+\end{frame}
+
+\begin{frame}{1.2\quad Overfitting}
+For nested model classes, the larger class can reproduce the smaller class's fit. If both reach their minima, training MSE can fall or stay the same.
+\begin{center}
+\includegraphics[width=.66\linewidth]{figures/ml_flexibility.pdf}
+\end{center}
+\vspace{-3mm}
+\begin{itemize}\small
+\item Add knots at training quantiles, keeping earlier knots. Here training MSE falls at every step.
+\item With no hinge the line misses the bend (\term{underfitting}). With \(\modelvar{\MLmanyHinges}\) hinges it fits noise (\term{overfitting}).
+\item Minimize \term{validation MSE} to select \(\modelvar{\MLselectedHinges}\) hinge here. Keep the \term{test set} for final evaluation.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.3\quad Bias and Variance}
+Refitting on new samples separates a systematic miss from sensitivity to the sample.
+\[
+\E\big[(Y_0-\hat f(x_0))^2\big]=\underbrace{\operatorname{Var}(Y\mid x_0)}_{\text{noise}}
++\underbrace{\big(\E\hat f(x_0)-f(x_0)\big)^2}_{\text{bias}^2}
++\underbrace{\operatorname{Var}\hat f(x_0)}_{\text{variance}}.
+\]
+\vspace{-5mm}
+\begin{center}
+\includegraphics[height=2.95cm]{figures/ml_bias_variance.pdf}
+\end{center}
+\vspace{-4mm}
+\begin{itemize}
+\item \(\modelvar{\hat f}\): a rule fitted on a random sample; \(\modelvar{Y_0}\): a new outcome at \(\modelvar{x_0=14}\) (red dots). Grey: \(\modelvar{\MLrefits}\) fits, each on a fresh simulated sample of \(\modelvar{\MLrefitN}\) workers.
+\item \term{Bias}: a straight line (left) misses the kink in every sample. \term{Variance}: \(\modelvar{\MLflexibleHinges}\) hinges (right) centre on the truth but scatter.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.4\quad Ridge and Lasso}
+A penalty on coefficient size controls flexibility without removing features by hand.
+\[
+\hat\theta_\lambda=\argmin_\theta\ \frac1n\sum_{i=1}^{n}\big(y_i-f_\theta(x_i)\big)^2+\lambda\,\mathrm{pen}(\theta),
+\qquad
+\mathrm{pen}(\theta)=\begin{cases}\sum_{j\ge1}\theta_j^2 & \text{ridge}\\ \sum_{j\ge1}|\theta_j| & \text{lasso}\end{cases}
+\]
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.5\textwidth}
+\small
+\begin{itemize}
+\item \(\modelvar{\lambda\ge0}\): the \term{penalty strength}; \(\modelvar{\lambda=0}\) is least squares. \term{Regularization}: a little bias for less variance.
+\item \term{Ridge} shrinks all slopes. \term{Lasso} can set some exactly to zero.
+\item Standardize features first, so the penalty treats them alike.
+\item The 14-year hinge drops out at \(\modelvar{\lambda\approx\MLlassoLambda}\).
+\end{itemize}
+\end{column}
+\begin{column}{.48\textwidth}
+\centering
+\vspace{-1mm}
+\includegraphics[width=\linewidth]{figures/ml_lasso_path.pdf}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{1.5\quad Neural Networks}
+So far the knots were fixed before fitting. A neural network lets the data choose where the bends go.
+\[
+f_\theta(x)=b+\sum_{j=1}^{M}v_j\,h(w_jx+c_j),\qquad h(\eta)=\max(0,\eta).
+\]
+\vspace{-5mm}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.47\textwidth}
+\small
+\begin{itemize}
+\item \(\modelvar{h}\): the \term{activation function}, here the \term{ReLU} (rectified linear unit).
+\item \term{Hidden unit} \(\modelvar{h(w_jx+c_j)}\): a hinge with its kink at \(\modelvar{x=-c_j/w_j}\).
+\item \(\modelvar{\theta}\): \term{weights} \(\modelvar{w_j,v_j}\) and \term{biases} \(\modelvar{c_j,b}\), all learned, so the kinks move to where the data bend.
+\item Nonlinear in \(\modelvar{\theta}\): no formula; trained by gradient descent.
+\end{itemize}
+\end{column}
+\begin{column}{.51\textwidth}
+\centering
+\vspace{1mm}
+\includegraphics[width=\linewidth]{figures/ml_relu_vs_fixed_knots.pdf}
+\par\smallskip{\scriptsize\color{SessionMuted}\raggedright Left: hinges with knots fixed in advance. Right: a 5-unit ReLU network places a kink near the true one.\par}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{1.6\quad Deep Networks}
+Without nonlinear activations, a stack of affine layers is still a single affine map.
+\[
+\chi_1=h(W_1x+b_1),\qquad \chi_2=h(W_2\chi_1+b_2),\qquad f_\theta(x)=W_3\chi_2+b_3.
+\]
+\vspace{-6mm}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.53\textwidth}
+\small
+\begin{itemize}
+\item \(\modelvar{\chi_\ell}\): outputs of layer \(\modelvar{\ell}\); \(\modelvar{W_\ell}\): weight matrices; \(\modelvar{b_\ell}\): bias vectors.
+\item \term{Universal approximation} (\href{https://doi.org/10.1007/BF02551274}{Cybenko, 1989}). With a suitable activation, sufficiently wide networks can approximate any continuous function on a compact domain to arbitrary uniform accuracy.
+\item Training may fail to find those parameters. The fitted network may still generalize poorly.
+\end{itemize}
+\end{column}
+\begin{column}{.45\textwidth}
+\centering
+\begin{tikzpicture}[x=1.4cm,y=.73cm,
+  neuron/.style={circle,draw=SessionTeal,fill=SessionTealLight,minimum size=6mm,inner sep=0pt,font=\scriptsize},
+  inp/.style={circle,draw=SessionMuted,fill=SessionBlueGrayLight,minimum size=6mm,inner sep=0pt,font=\scriptsize},
+  outp/.style={rounded corners=1mm,draw=SessionCharcoal,fill=white,minimum height=6mm,inner sep=1mm,font=\small}]
+\node[inp] (i1) at (0,.8) {\(X_1\)};
+\node[inp] (i2) at (0,-.8) {\(X_2\)};
+\foreach \n/\y in {1/1.65,2/.55,3/-.55,4/-1.65}{
+  \node[neuron] (a\n) at (1,\y) {\(h\)};
+  \node[neuron] (b\n) at (2,\y) {\(h\)};}
+\node[outp] (o) at (3,0) {\(f_\theta(x)\)};
+\foreach \i in {1,2}{\foreach \n in {1,...,4}{\draw[SessionLine,line width=.5pt] (i\i)--(a\n);}}
+\foreach \m in {1,...,4}{\foreach \n in {1,...,4}{\draw[SessionLine,line width=.5pt] (a\m)--(b\n);}}
+\foreach \n in {1,...,4}{\draw[SessionLine,line width=.5pt] (b\n)--(o);}
+\node[font=\scriptsize,text=SessionMuted] at (.5,-2.35) {\(W_1,b_1\)};
+\node[font=\scriptsize,text=SessionMuted] at (1.5,-2.35) {\(W_2,b_2\)};
+\node[font=\scriptsize,text=SessionMuted] at (2.5,-2.35) {\(W_3,b_3\)};
+\node[font=\scriptsize,text=SessionMuted] at (0,2.2) {inputs};
+\node[font=\scriptsize,text=SessionMuted] at (1.5,2.2) {hidden layers};
+\node[font=\scriptsize,text=SessionMuted] at (3,.65) {output};
+\end{tikzpicture}
+\par{\scriptsize\color{SessionMuted} Two hidden layers of four units, 37 parameters.}
+\end{column}
+\end{columns}
+\par\smallskip
+\small\courseexample{Try it:} \href{https://playground.tensorflow.org/}{TensorFlow Playground}: change layers, units and activations, and watch the fit.
+\end{frame}
+
+% ================================================================ 2. Training methods
+\begin{frame}{2.1\quad Gradient Descent}
+How do we fit a network without a formula for \(\modelvar{\hat\theta}\)? Start with a guess and take downhill steps.
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.53\textwidth}
+\small
+\[\theta^{(j+1)}=\theta^{(j)}-\alpha\,\nabla\hat L_n\big(\theta^{(j)}\big).\]
+\vspace{-5mm}
+\begin{itemize}
+\item \(\modelvar{\nabla\hat L_n(\theta)}\): the \term{gradient}, the vector of partial derivatives of the training loss. It points uphill, so the step subtracts it.
+\item \(\modelvar{\alpha>0}\): the \term{step size} (learning rate); \(\modelvar{j}\): the iteration.
+\item Too small: slow. Too large: overshoots and can diverge.
+\end{itemize}
+\end{column}
+\begin{column}{.45\textwidth}
+\centering
+\vspace{2mm}
+\includegraphics[width=\linewidth]{figures/ml_gd_paths.pdf}
+\par{\scriptsize\color{SessionMuted} Contours of a loss in two parameters, minimum at \(\times\): paths for three step sizes.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{2.2\quad Backpropagation}
+\term{Backpropagation}: the \term{chain rule}, applied from the loss back to each parameter.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[leaf] (x) at (0,0) {\(x,\ w,\ c\)};
+\node[op] (eta) at (2.7,0) {\(\eta=wx+c\)};
+\node[op] (chi) at (5.3,0) {\(\chi=h(\eta)\)};
+\node[op] (yh) at (7.9,0) {\(\hat y=v\chi+b\)};
+\node[op] (l) at (10.6,0) {\(\ell(y,\hat y)\)};
+\node[leaf] (vb) at (7.9,1.05) {\(v,\ b\)};
+\node[leaf] (y) at (10.6,1.05) {\(y\)};
+\draw[flow] (x)--(eta); \draw[flow] (eta)--(chi); \draw[flow] (chi)--(yh); \draw[flow] (yh)--(l);
+\draw[flow] (vb)--(yh); \draw[flow] (y)--(l);
+\draw[back] (l.south) to[bend left=40] node[edgelab,below=1pt] {\(\partial\ell/\partial\hat y\)} (yh.south);
+\draw[back] (yh.south) to[bend left=40] node[edgelab,below=1pt] {\(\partial\hat y/\partial\chi\)} (chi.south);
+\draw[back] (chi.south) to[bend left=40] node[edgelab,below=1pt] {\(\partial\chi/\partial\eta\)} (eta.south);
+\draw[back] (eta.south) to[bend left=40] node[edgelab,below=1pt] {\(\partial\eta/\partial w\)} (x.south);
+\end{tikzpicture}
+\end{center}
+\vspace{-2mm}
+\[
+\frac{\partial\ell}{\partial w}=\frac{\partial\ell}{\partial\hat y}\cdot\frac{\partial\hat y}{\partial\chi}\cdot\frac{\partial\chi}{\partial\eta}\cdot\frac{\partial\eta}{\partial w}.
+\]
+\vspace{-5mm}
+\begin{itemize}
+\item \term{Forward pass} (black arrows), shown for one hidden unit: compute the loss step by step; store each value.
+\item \term{Backward pass} (teal arrows): multiply simple local derivatives, from the loss back.
+\item One backward pass gives all partial derivatives at the cost of a few forward passes. Software does this automatically (\term{automatic differentiation}).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2.3\quad Stochastic Gradients (1/2): How Do We Update?}
+\small
+In \term{stochastic gradient descent (SGD)}, backpropagation computes the average gradient of a random \term{minibatch}. Use it to update the parameters, then move to the next batch.
+
+\smallskip
+Shuffle the training set and work through all batches. One full pass is an \term{epoch}.
+\par\smallskip
+{\centering
+\includegraphics[height=3.7cm]{figures/ml_sgd_cost.pdf}\par}
+Compared with a \term{full batch}, a minibatch takes less work per step but gives a noisier gradient.
+
+\smallskip
+\courseexample{Least squares.} Here batches of \(\modelvar{b=32}\) reach training MSE below \(\modelvar{0.25}\) in fewer gradient evaluations than full batches of \(\modelvar{n=\MLsgdN}\). The plot does not measure runtime.
+\end{frame}
+
+\begin{frame}{2.3\quad Early Stopping (2/2): When Should We Stop?}
+\term{Learning curves} track training and validation loss after each epoch.
+\par\smallskip
+{\centering
+\includegraphics[height=4.15cm]{figures/ml_learning_curves.pdf}\par}
+\small
+\courseexample{ReLU network.} For \(\modelvar{\MLearlyN}\) training workers and \(\modelvar{\MLvalidationN}\) validation workers, validation MSE is lowest at epoch \(\modelvar{\MLselectedEpoch}\). Its subsequent rise as training MSE falls suggests \term{overfitting}.
+
+\smallskip
+\term{Early stopping.} Save the parameters at each new validation minimum. After several epochs without improvement, restore the best set and evaluate it once on the independent test set.
+\end{frame}
+
+% BEGIN MANAGED READINGS: week10_models
+\begin{frame}[t]{References and Further Reading}
+\coursereading{1}
+  {Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani and Jonathan Taylor (2023), An Introduction to Statistical Learning: with Applications in Python. Springer. [Book]}
+  {https://www.statlearning.com/}
+  {\begin{itemize}
+\item \href{https://www.statlearning.com/}{Chapters 2, 6 and 10}
+\end{itemize}}
+\coursereading{2}
+  {Ian Goodfellow, Yoshua Bengio and Aaron Courville (2016), Deep Learning. MIT Press. [Book]}
+  {https://www.deeplearningbook.org/}
+  {\begin{itemize}
+\item \href{https://www.deeplearningbook.org/}{Chapters 5, 6 and 8}
+\end{itemize}}
+\coursereading{3}
+  {George Cybenko (1989), Approximation by Superpositions of a Sigmoidal Function. Mathematics of Control, Signals, and Systems, 2(4), 303–314.}
+  {https://doi.org/10.1007/BF02551274}
+  {}
+\end{frame}
+% END MANAGED READINGS: week10_models
+
+\end{document}
