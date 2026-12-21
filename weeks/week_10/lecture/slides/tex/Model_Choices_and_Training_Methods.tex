@@ -98,16 +98,33 @@ The slope changes by \(\modelvar{\theta_2^{(2)}}\). One hinge gives a continuous
 \end{columns}
 \end{frame}
 
-\begin{frame}{1.2\quad Overfitting}
-Adding hinges preserves all previous fits. At the optimum, training \term{mean squared error} (MSE) can only fall or stay the same.
-\begin{center}
-\includegraphics[width=.66\linewidth]{figures/ml_flexibility.pdf}
-\end{center}
-\vspace{-3mm}
-\begin{itemize}\small
-\item Add knots at training quantiles, keeping earlier knots. Here training MSE falls at every step.
-\item With no hinge the line misses the bend (\term{underfitting}). With \(\modelvar{\MLmanyHinges}\) hinges it fits noise (\term{overfitting}).
-\item Minimize \term{validation MSE} to select \(\modelvar{\MLselectedHinges}\) hinge here. Keep the \term{test set} for final evaluation.
+\begin{frame}{1.2\quad From One Hinge to Model Complexity (1/2)}
+One hinge lets the slope change once. To allow changes at several schooling levels, choose \(\modelvar{K}\) distinct knots and add one feature for each.
+\[
+g_K(x;\beta^{(K)})=
+\beta_0^{(K)}+\beta_1^{(K)}x+
+\sum_{j=1}^{K}\beta_{j+1}^{(K)}\underbrace{\max(0,x-\xi_j)}_{\text{hinge at }\xi_j}.
+\]
+Here \(\modelvar{K}\) counts hinges. For each choice of \(\modelvar{K}\), we fit a separate vector \(\modelvar{\beta^{(K)}}\) of \(\modelvar{K+2}\) coefficients.
+\par\medskip
+\begin{itemize}
+\item \(\modelvar{K=0}\) gives Model 1, a straight line with a single slope.
+\item \(\modelvar{K=1}\) gives Model 2, with a slope change of \(\modelvar{\beta_2^{(1)}}\) at \(\modelvar{\xi_1}\).
+\item Each additional hinge allows one more bend. With \(\modelvar{K}\) hinges the curve can have up to \(\modelvar{K+1}\) linear pieces.
+\end{itemize}
+\medskip
+\textbf{Does a more flexible curve predict wages better for new workers?}
+\end{frame}
+
+\begin{frame}{1.2\quad Choosing the Number of Hinges (2/2)}
+\small
+Keep the existing knots as we add new ones at training quantiles. Setting the new coefficients to zero recovers the earlier fit, so the minimum training MSE cannot rise.
+\par\smallskip
+{\centering\includegraphics[width=.66\linewidth]{figures/ml_flexibility.pdf}\par}
+\smallskip
+\begin{itemize}
+\item The first hinge captures the bend and lowers both errors. At \(\modelvar{K=\MLmanyHinges}\), training MSE falls further while validation MSE rises above its minimum (\term{overfitting}).
+\item Validation MSE selects \(\modelvar{K=\MLselectedHinges}\) in this sample. Reserve the test set for final evaluation.
 \end{itemize}
 \end{frame}
 
