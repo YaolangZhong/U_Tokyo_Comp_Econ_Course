@@ -1,7 +1,7 @@
 % Canonical editable slide source.
 \newcommand{\CourseTemplatePath}{../../../../../templates/slides/}
 \input{\CourseTemplatePath course_preamble.tex}
-\title[Model Choices and Training Methods]{Lecture: Model Choices and Training Methods}
+\title[Introduction to Feedforward Neural Networks]{Lecture: Introduction to Feedforward Neural Networks}
 \newcommand{\E}{\mathbb E}
 \usetikzlibrary{decorations.pathreplacing}
 \tikzset{flow/.style={-{Stealth[length=2mm]},draw=SessionCharcoal,line width=.8pt},
@@ -19,23 +19,32 @@
 
 \begin{frame}{Lecture Overview}
 \begin{itemize}
-\item \textbf{1. Model Choices}
+\item \textbf{1. From Linear Regression to Flexible Prediction}
   \begin{itemize}
   \item Hinge features, overfitting, bias and variance
   \item Ridge and lasso
-  \item Feedforward neural networks and deep networks
   \end{itemize}
-\item \textbf{2. Training Methods}
+\item \textbf{2. Feedforward Neural Networks}
   \begin{itemize}
-  \item Gradient descent and backpropagation
-  \item Minibatches and early stopping
+  \item Neurons, activation functions and hidden layers
+  \item Multiple inputs, weight matrices, width and depth
+  \end{itemize}
+\item \textbf{3. How a Network Learns}
+  \begin{itemize}
+  \item Wage and default predictions, loss functions and initialization
+  \item Forward propagation, backpropagation and a gradient step by hand
+  \end{itemize}
+\item \textbf{4. Training in Practice}
+  \begin{itemize}
+  \item Scaling inputs, minibatches, stochastic gradient descent and Adam
+  \item Regularization, early stopping and a classification experiment
   \end{itemize}
 \end{itemize}
 \end{frame}
 
-% ================================================================ 1. Model choices
+% ================================================================ 1. From linear regression to flexible prediction
 \begin{frame}{1.1\quad Lines and Hinge Features}
-A line has one slope. What if log wage rises faster after \(\modelvar{\xi}\) years of schooling?
+Let \(\modelvar{x}\) denote years of schooling. A line has one slope. What if log wage rises faster after \(\modelvar{\xi}\) years of schooling?
 \par\medskip
 \begin{columns}[c,totalwidth=\textwidth]
 \begin{column}{.48\textwidth}
@@ -66,7 +75,7 @@ f_\theta(x)=\theta_0+\theta_1 x+\theta_2\underbrace{\max(0,x-\xi)}_{\text{hinge 
 \end{frame}
 
 \begin{frame}{1.2\quad Overfitting}
-For nested model classes, the larger class can reproduce the smaller class's fit. If both reach their minima, training MSE can fall or stay the same.
+Adding hinges preserves all previous fits. At the optimum, training \term{mean squared error} (MSE) can only fall or stay the same.
 \begin{center}
 \includegraphics[width=.66\linewidth]{figures/ml_flexibility.pdf}
 \end{center}
@@ -121,8 +130,93 @@ A penalty on coefficient size controls flexibility without removing features by 
 \end{columns}
 \end{frame}
 
-\begin{frame}{1.5\quad Neural Networks}
-So far the knots were fixed before fitting. A neural network lets the data choose where the bends go.
+\begin{frame}{2.1\quad From a Regression Line to One Neuron}
+A linear regression predicts log hourly pay directly from schooling. A \term{hidden neuron} uses the same calculation to construct a feature for the next layer.
+\begin{center}
+\begin{tikzpicture}
+\node[leaf] (x) at (0,0) {input \(x\)};
+\node[op] (z) at (3.3,0) {\(\eta=wx+c\)};
+\node[op] (a) at (7,0) {\(\chi=h(\eta)\)};
+\node[leaf] (o) at (10.6,0) {next layer};
+\draw[flow] (x)--(z);\draw[flow] (z)--(a);\draw[flow] (a)--(o);
+\node[below=2mm of z,font=\small] {weighted input plus bias};
+\node[below=2mm of a,font=\small] {activation};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item The \term{weight} \(\modelvar{w}\) sets the slope of the line. The \term{bias} \(\modelvar{c}\) is its intercept.
+\item The \term{activation function} \(\modelvar{h}\) transforms the result. The rectified linear unit (\term{ReLU}) keeps positive values and sets negative values to zero.
+\end{itemize}
+\[
+\chi=\max(0,wx+c).
+\]
+\courseexample{A familiar feature.} Setting \(\modelvar{w=1}\) and \(\modelvar{c=-14}\) gives years of schooling beyond 14.
+\end{frame}
+
+\begin{frame}{2.2\quad What Does the Activation Change?}
+\centering
+\includegraphics[width=.94\linewidth,height=4.15cm,keepaspectratio]{figures/nn_activations.pdf}\par
+\raggedright\small
+\begin{itemize}
+\item \term{ReLU} has slope zero below zero and one above it. At the kink the derivative is undefined. We use zero there in training.
+\item The \term{sigmoid} \(\modelvar{h(\eta)=1/(1+e^{-\eta})}\) takes values between zero and one.
+\item The \term{hyperbolic tangent} \(\modelvar{\tanh(\eta)=2\,\mathrm{sigmoid}(2\eta)-1}\) ranges from \(\modelvar{-1}\) to \(\modelvar{1}\). Both smooth curves flatten at the extremes, so their derivatives become small.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2.3\quad Why Do We Need a Nonlinear Activation?}
+Suppose a hidden unit passes its input through unchanged, so \(\modelvar{h(\eta)=\eta}\). The output layer takes a second weighted sum.
+\[
+\begin{aligned}
+\chi&=wx+c,\\
+\hat y&=v\chi+b=v(wx+c)+b\\
+&=\underbrace{vw}_{\text{slope}}x+\underbrace{(vc+b)}_{\text{intercept}}.
+\end{aligned}
+\]
+The result is still a line. The same argument works for matrices and for any number of layers.
+\par\medskip
+\courseexample{Replace the identity with ReLU.} For \(\modelvar{w=1}\) and \(\modelvar{c=-14}\),
+\[
+\hat y=b+v\max(0,x-14).
+\]
+The slope is zero below 14 years of schooling and \(\modelvar{v}\) above 14. A single line cannot capture this change when \(\modelvar{v\ne0}\).
+\end{frame}
+
+\begin{frame}{2.4\quad A Forward Pass by Hand}
+\courseexample{One worker.} Measure schooling relative to 12 years. For a worker with 14 years, \(\modelvar{x=14-12=2}\). Predict log hourly pay using one hidden unit.
+\[
+w=1,\qquad c=-1,\qquad v=0.2,\qquad b=2.8.
+\]
+\begin{center}
+\begin{tikzpicture}
+\node[leaf] (x) at (0,0) {\(x=2\)};
+\node[op] (z) at (3,0) {\(\eta=1(2)-1=1\)};
+\node[op] (a) at (6.6,0) {\(\chi=\max(0,1)=1\)};
+\node[leaf] (y) at (10.7,0) {\(\hat y=0.2(1)+2.8=3\)};
+\draw[flow](x)--(z);\draw[flow](z)--(a);\draw[flow](a)--(y);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item A \term{feedforward network} sends information from inputs through hidden layers to the output. No connection leads back to an earlier layer.
+\item This calculation is a \term{forward pass}. The output weight \(\modelvar{v}\) scales the hidden feature and the output bias \(\modelvar{b}\) shifts the prediction.
+\item With 12 years of schooling, \(\modelvar{x=0}\). The hidden unit switches off and the prediction falls to \(\modelvar{2.8}\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2.5\quad Two Hidden Units Make One Wage Curve}
+\small
+\courseexample{Illustrative weights.} Write \(\modelvar{s}\) for years of schooling and \(\modelvar{h}\) for ReLU. Both units receive the same input. Their contributions add to the output bias.
+\[
+\hat y=2.70+0.08\,h(s-10)+0.07\,h(s-14).
+\]
+\vspace{-3mm}
+{\centering\includegraphics[width=.95\linewidth,height=3.9cm,keepaspectratio]{figures/nn_hinges.pdf}\par}
+\smallskip
+From 10 to 14 years, each extra year adds \(\modelvar{0.08}\) to predicted log pay. Above 14, both units are active and the slope rises to \(\modelvar{0.08+0.07=0.15}\).
+\end{frame}
+
+\begin{frame}{2.6\quad Learning the Locations of the Knots}
+A hidden layer of width \(\modelvar{M}\) computes \(\modelvar{M}\) features in parallel. Training can move their knots.
 \[
 f_\theta(x)=b+\sum_{j=1}^{M}v_j\,h(w_jx+c_j),\qquad h(\eta)=\max(0,\eta).
 \]
@@ -132,9 +226,9 @@ f_\theta(x)=b+\sum_{j=1}^{M}v_j\,h(w_jx+c_j),\qquad h(\eta)=\max(0,\eta).
 \small
 \begin{itemize}
 \item \(\modelvar{h}\): the \term{activation function}, here the \term{ReLU} (rectified linear unit).
-\item \term{Hidden unit} \(\modelvar{h(w_jx+c_j)}\): a hinge with its kink at \(\modelvar{x=-c_j/w_j}\).
-\item \(\modelvar{\theta}\): \term{weights} \(\modelvar{w_j,v_j}\) and \term{biases} \(\modelvar{c_j,b}\), all learned, so the kinks move to where the data bend.
-\item Nonlinear in \(\modelvar{\theta}\): no formula; trained by gradient descent.
+\item \term{Hidden unit} \(\modelvar{h(w_jx+c_j)}\): when \(\modelvar{w_j\ne0}\), a hinge with kink at \(\modelvar{x=-c_j/w_j}\).
+\item \(\modelvar{\theta}\): \term{weights} \(\modelvar{w_j,v_j}\) and \term{biases} \(\modelvar{c_j,b}\), all learned from data.
+\item Each output weight \(\modelvar{v_j}\) scales one feature.
 \end{itemize}
 \end{column}
 \begin{column}{.51\textwidth}
@@ -146,36 +240,55 @@ f_\theta(x)=b+\sum_{j=1}^{M}v_j\,h(w_jx+c_j),\qquad h(\eta)=\max(0,\eta).
 \end{columns}
 \end{frame}
 
-\begin{frame}{1.6\quad Deep Networks}
-Without nonlinear activations, a stack of affine layers is still a single affine map.
+\begin{frame}{2.7\quad Two Inputs to One Hidden Layer}
+\courseexample{Workers.} Let \(\modelvar{x_1}\) be years of schooling and \(\modelvar{x_2}\) parental income in thousands of dollars per year. Each hidden unit can combine both inputs differently.
+\[
+\begin{aligned}
+\chi_1&=h(w_{11}x_1+w_{12}x_2+c_1),\\
+\chi_2&=h(w_{21}x_1+w_{22}x_2+c_2).
+\end{aligned}
+\]
+\begin{itemize}
+\item In \(\modelvar{w_{jk}}\), the first index selects the receiving unit and the second selects the input. A \term{fully connected layer} connects every input to every unit.
+\item Stack the two equations. Each row of \(\modelvar{W}\) gives the weights of one unit. Apply \(\modelvar{h}\) separately to each entry.
+\end{itemize}
+\[
+\begin{pmatrix}\chi_1\\\chi_2\end{pmatrix}
+=h\left(\underbrace{\begin{pmatrix}w_{11}&w_{12}\\w_{21}&w_{22}\end{pmatrix}}_{W}
+\begin{pmatrix}x_1\\x_2\end{pmatrix}+\begin{pmatrix}c_1\\c_2\end{pmatrix}\right).
+\]
+\end{frame}
+
+\begin{frame}{2.8\quad Reading a Deep Network}
+A \term{deep network} builds new features from earlier features. Here \(\modelvar{\chi_1}\) and \(\modelvar{\chi_2}\) denote whole vectors, one for each hidden layer.
 \[
 \chi_1=h(W_1x+b_1),\qquad \chi_2=h(W_2\chi_1+b_2),\qquad f_\theta(x)=W_3\chi_2+b_3.
 \]
-\vspace{-6mm}
-\begin{columns}[T,totalwidth=\textwidth]
-\begin{column}{.53\textwidth}
+\vspace{-5mm}
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.51\textwidth}
 \small
 \begin{itemize}
-\item \(\modelvar{\chi_\ell}\): outputs of layer \(\modelvar{\ell}\); \(\modelvar{W_\ell}\): weight matrices; \(\modelvar{b_\ell}\): bias vectors.
-\item \term{Universal approximation} (\href{https://doi.org/10.1007/BF02551274}{Cybenko, 1989}). With a suitable activation, sufficiently wide networks can approximate any continuous function on a compact domain to arbitrary uniform accuracy.
-\item Training may fail to find those parameters. The fitted network may still generalize poorly.
+\item \term{Width} counts units in a layer. Both hidden layers have width four.
+\item Counting hidden layers gives a \term{depth} of two. There are three sets of weights and biases including the output.
+\item Follow one input across the diagram. It can affect the prediction along several paths.
 \end{itemize}
 \end{column}
-\begin{column}{.45\textwidth}
+\begin{column}{.47\textwidth}
 \centering
 \begin{tikzpicture}[x=1.4cm,y=.73cm,
   neuron/.style={circle,draw=SessionTeal,fill=SessionTealLight,minimum size=6mm,inner sep=0pt,font=\scriptsize},
   inp/.style={circle,draw=SessionMuted,fill=SessionBlueGrayLight,minimum size=6mm,inner sep=0pt,font=\scriptsize},
   outp/.style={rounded corners=1mm,draw=SessionCharcoal,fill=white,minimum height=6mm,inner sep=1mm,font=\small}]
-\node[inp] (i1) at (0,.8) {\(X_1\)};
-\node[inp] (i2) at (0,-.8) {\(X_2\)};
+\node[inp] (i1) at (0,.8) {\(x_1\)};
+\node[inp] (i2) at (0,-.8) {\(x_2\)};
 \foreach \n/\y in {1/1.65,2/.55,3/-.55,4/-1.65}{
   \node[neuron] (a\n) at (1,\y) {\(h\)};
   \node[neuron] (b\n) at (2,\y) {\(h\)};}
 \node[outp] (o) at (3,0) {\(f_\theta(x)\)};
-\foreach \i in {1,2}{\foreach \n in {1,...,4}{\draw[SessionLine,line width=.5pt] (i\i)--(a\n);}}
-\foreach \m in {1,...,4}{\foreach \n in {1,...,4}{\draw[SessionLine,line width=.5pt] (a\m)--(b\n);}}
-\foreach \n in {1,...,4}{\draw[SessionLine,line width=.5pt] (b\n)--(o);}
+\foreach \i in {1,2}{\foreach \n in {1,...,4}{\draw[->,SessionMuted,line width=.38pt] (i\i)--(a\n);}}
+\foreach \m in {1,...,4}{\foreach \n in {1,...,4}{\draw[->,SessionMuted,line width=.38pt] (a\m)--(b\n);}}
+\foreach \n in {1,...,4}{\draw[->,SessionMuted,line width=.38pt] (b\n)--(o);}
 \node[font=\scriptsize,text=SessionMuted] at (.5,-2.35) {\(W_1,b_1\)};
 \node[font=\scriptsize,text=SessionMuted] at (1.5,-2.35) {\(W_2,b_2\)};
 \node[font=\scriptsize,text=SessionMuted] at (2.5,-2.35) {\(W_3,b_3\)};
@@ -183,15 +296,93 @@ Without nonlinear activations, a stack of affine layers is still a single affine
 \node[font=\scriptsize,text=SessionMuted] at (1.5,2.2) {hidden layers};
 \node[font=\scriptsize,text=SessionMuted] at (3,.65) {output};
 \end{tikzpicture}
-\par{\scriptsize\color{SessionMuted} Two hidden layers of four units, 37 parameters.}
+
 \end{column}
 \end{columns}
-\par\smallskip
-\small\courseexample{Try it:} \href{https://playground.tensorflow.org/}{TensorFlow Playground}: change layers, units and activations, and watch the fit.
 \end{frame}
 
-% ================================================================ 2. Training methods
-\begin{frame}{2.1\quad Gradient Descent}
+\begin{frame}{2.9\quad How Many Parameters Do We Train?}
+A fully connected layer with \(\modelvar{d}\) inputs and \(\modelvar{m}\) outputs has \(\modelvar{m}\) rows of \(\modelvar{d}\) weights and one bias per row. It learns \(\modelvar{m(d+1)}\) numbers.
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{lccc}
+\textbf{Layer} & \textbf{Weight matrix} & \textbf{Bias vector} & \textbf{Parameters}\\\hline
+First hidden & \(4\times2\) & \(4\times1\) & \(8+4=12\)\\
+Second hidden & \(4\times4\) & \(4\times1\) & \(16+4=20\)\\
+Output & \(1\times4\) & \(1\times1\) & \(4+1=5\)\\\hline
+Total &&& \(\mathbf{37}\)
+\end{tabular}
+\end{center}
+\courseexample{Add a third input.} The first hidden layer needs one more weight per unit. Its output still has four entries, so the other layers keep their shapes. The new total is \(\modelvar{41}\).
+\end{frame}
+
+\begin{frame}{2.10\quad What Can Width Buy?}
+\term{Universal approximation} (Cybenko, 1989). On the unit cube, a network with one hidden layer, a continuous sigmoidal activation and a linear output can approximate any continuous function uniformly as closely as desired.
+\[
+\text{For every }\varepsilon>0,\quad
+\text{there exist }M,\theta\text{ such that }\;
+\max_{x\in[0,1]^d}|f_\theta(x)-f(x)|<\varepsilon.
+\]
+\begin{itemize}
+\item \term{Representation.} With enough units, one set of weights gives small errors everywhere on the cube.
+\item \term{Optimization.} How many units will suffice, and can training find those weights? The theorem gives no training procedure.
+\item \term{Generalization.} We observe a finite sample of noisy wages. A network that fits these observations closely may predict new wages poorly.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{3.1\quad Choose the Output and the Loss Together}
+\small
+Let \(\modelvar{z}\) be the final weighted sum plus its bias. Choose the output to match the target.
+\par\medskip
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{.47\textwidth}
+\courseexample{Log hourly wage}\par\smallskip
+A real-valued target calls for a linear output and \term{squared error}.
+\[
+\hat y=z,\qquad \ell=(y-\hat y)^2.
+\]
+For \(\modelvar{y=3.2}\) and \(\modelvar{\hat y=3.0}\), the loss is \(\modelvar{0.04}\).
+\end{column}
+\begin{column}{.51\textwidth}
+\courseexample{Loan default within one year}\par\smallskip
+For \(\modelvar{y\in\{0,1\}}\) use a sigmoid probability and \term{binary cross-entropy}.
+\[
+\begin{aligned}
+p&=1/(1+e^{-z}),\\
+\ell&=-y\log p-(1-y)\log(1-p).
+\end{aligned}
+\]
+If the borrower defaults, the loss is \(\modelvar{-\log p}\). A low predicted probability is costly.
+\end{column}
+\end{columns}
+\medskip
+The \term{training loss} averages the individual losses over the training sample.
+\[
+\hat L_n(\theta)=\frac1n\sum_{i=1}^n\ell_i(\theta).
+\]
+\end{frame}
+
+\begin{frame}{3.2\quad Where Do the Weights Come From?}
+\courseexample{Two identical units.} Suppose two hidden units start with the same incoming weights, bias and outgoing weight. They produce the same feature and receive identical gradients. Applying the same update keeps them identical.
+\par\medskip
+\begin{itemize}
+\item \term{Initialization.} Draw weights independently to break this symmetry. Biases can start at zero. For a ReLU hidden layer with \(\modelvar{d}\) inputs, a common choice uses mean zero and variance \(\modelvar{2/d}\).
+\item \term{Training.} Repeat the following steps using the current parameters.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\node[op](a)at(0,0){Predict};
+\node[op](b)at(3,0){Compute loss};
+\node[op](c)at(6.6,0){Find gradients};
+\node[op](d)at(10.4,0){Update parameters};
+\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--(d);
+\draw[back](d.south) -- ++(0,-.5) -| (a.south);
+\end{tikzpicture}
+\end{center}
+Network losses are generally nonconvex. Different starting weights can lead to different fitted networks.
+\end{frame}
+
+\begin{frame}{3.3\quad Gradient Descent}
 How do we fit a network without a formula for \(\modelvar{\hat\theta}\)? Start with a guess and take downhill steps.
 \begin{columns}[T,totalwidth=\textwidth]
 \begin{column}{.53\textwidth}
@@ -213,7 +404,7 @@ How do we fit a network without a formula for \(\modelvar{\hat\theta}\)? Start w
 \end{columns}
 \end{frame}
 
-\begin{frame}{2.2\quad Backpropagation}
+\begin{frame}{3.4\quad Backpropagation}
 \term{Backpropagation}: the \term{chain rule}, applied from the loss back to each parameter.
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm]
@@ -244,7 +435,57 @@ How do we fit a network without a formula for \(\modelvar{\hat\theta}\)? Start w
 \end{itemize}
 \end{frame}
 
-\begin{frame}{2.3\quad Stochastic Gradients (1/2): How Do We Update?}
+\begin{frame}{3.5\quad One Worker, Four Derivatives}
+\small
+\courseexample{The worker with 14 years of schooling.} With \(\modelvar{x=2}\) and observed log pay \(\modelvar{y=3.2}\), the forward pass gives
+\[
+\eta=1(2)-1=1,\quad \chi=h(1)=1,\quad \hat y=0.2(1)+2.8=3,\quad \ell=(3-3.2)^2=0.04.
+\]
+Start at the output. A small increase in the prediction lowers the loss.
+\[
+\frac{\partial\ell}{\partial\hat y}=2(\hat y-y)=-0.4,\qquad
+\frac{\partial\ell}{\partial v}=(-0.4)\chi=-0.4,\qquad
+\frac{\partial\ell}{\partial b}=-0.4.
+\]
+Pass this signal through the output weight and the active ReLU. Since \(\modelvar{\eta>0}\), its slope is one.
+\[
+\frac{\partial\ell}{\partial\eta}=(-0.4)(0.2)(1)=-0.08,\qquad
+\frac{\partial\ell}{\partial w}=(-0.08)x=-0.16,\qquad
+\frac{\partial\ell}{\partial c}=-0.08.
+\]
+If the unit were inactive, its zero slope would block this observation's contribution to the gradients of \(\modelvar{w}\) and \(\modelvar{c}\).
+\end{frame}
+
+\begin{frame}{3.6\quad Update All Four Parameters and Predict Again}
+Use a learning rate of \(\modelvar{\alpha=0.1}\). Compute every change from the same forward and backward passes on this one observation.
+\[
+\underbrace{\begin{pmatrix}w\\c\\v\\b\end{pmatrix}_{\rm new}}_{\text{updated parameters}}
+=\begin{pmatrix}1\\-1\\0.2\\2.8\end{pmatrix}
+-0.1\begin{pmatrix}-0.16\\-0.08\\-0.4\\-0.4\end{pmatrix}
+=\begin{pmatrix}1.016\\-0.992\\0.24\\2.84\end{pmatrix}.
+\]
+\courseexample{Repeat the forward pass.}
+\[
+\chi_{\rm new}=\max(0,1.016(2)-0.992)=1.04,\qquad
+\hat y_{\rm new}=0.24(1.04)+2.84=3.0896.
+\]
+The prediction moves closer to \(\modelvar{3.2}\). Squared error falls from \(\modelvar{0.04}\) to \(\modelvar{(3.2-3.0896)^2\approx0.0122}\) for this worker. We still need to check performance on other workers.
+\end{frame}
+
+\begin{frame}{4.1\quad Put Inputs on Comparable Scales}
+\courseexample{Schooling and parental income.} A worker might have 14 years of schooling and parental income of 60,000 dollars. Changing dollars to thousands of dollars divides one input by 1,000.
+\par\medskip
+\begin{itemize}
+\item In the first layer, the derivative of a weighted sum with respect to a weight equals its input. Large differences in scale can make a common learning rate hard to choose.
+\item \term{Standardization} puts each varying input on a common scale. Compute its mean and standard deviation on the training set.
+\end{itemize}
+\[
+\tilde x_{ij}=\frac{x_{ij}-\bar x_{j,\mathrm{train}}}{s_{j,\mathrm{train}}}.
+\]
+Apply those same numbers to validation, test and future observations. This keeps information from the held-out data out of training.
+\end{frame}
+
+\begin{frame}{4.2\quad Minibatches and Epochs}
 \small
 In \term{stochastic gradient descent (SGD)}, backpropagation computes the average gradient of a random \term{minibatch}. Use it to update the parameters, then move to the next batch.
 
@@ -256,10 +497,44 @@ Shuffle the training set and work through all batches. One full pass is an \term
 Compared with a \term{full batch}, a minibatch takes less work per step but gives a noisier gradient.
 
 \smallskip
-\courseexample{Least squares.} Here batches of \(\modelvar{b=32}\) reach training MSE below \(\modelvar{0.25}\) in fewer gradient evaluations than full batches of \(\modelvar{n=\MLsgdN}\). The plot does not measure runtime.
+\courseexample{Least squares.} Here batches of \(\modelvar{B=32}\) reach training MSE below \(\modelvar{0.25}\) in fewer gradient evaluations than full batches of \(\modelvar{n=\MLsgdN}\). The plot does not measure runtime.
 \end{frame}
 
-\begin{frame}{2.3\quad Early Stopping (2/2): When Should We Stop?}
+\begin{frame}{4.3\quad How Do SGD and Adam Choose a Step?}
+\small
+Let \(\modelvar{g_t}\) be the average gradient on minibatch \(\modelvar{t}\). \term{Stochastic gradient descent} (SGD) takes the step \(\modelvar{-\alpha g_t}\). \term{Adam} also uses the history of each component of the gradient.
+\[
+\begin{aligned}
+m_t&=\beta_1m_{t-1}+(1-\beta_1)g_t, &
+q_t&=\beta_2q_{t-1}+(1-\beta_2)g_t^2.
+\end{aligned}
+\]
+\begin{itemize}
+\item The first average smooths the direction. The second tracks squared gradients. All operations apply separately to each parameter.
+\item Start both averages at zero. With decay rates \(\modelvar{0\le\beta_1,\beta_2<1}\), correct the initial bias toward zero by dividing by \(\modelvar{1-\beta_1^t}\) and \(\modelvar{1-\beta_2^t}\), respectively.
+\end{itemize}
+\[
+\theta_t=\theta_{t-1}-\alpha\,
+\frac{m_t/(1-\beta_1^t)}{\sqrt{q_t/(1-\beta_2^t)}+\varepsilon}.
+\]
+The denominator scales down the step where past gradients were large. A small \(\modelvar{\varepsilon>0}\) prevents division by zero. Both methods require a learning rate.
+\end{frame}
+
+\begin{frame}{4.4\quad Controlling Overfitting in a Network}
+\courseexample{Two wage predictors.} Compare a narrow network with a wide one on the same training and validation workers. What can we change if the wider network fits the training wages better but predicts validation wages worse?
+\par\medskip
+\begin{itemize}
+\item \term{Architecture.} Reduce the number of hidden units or layers.
+\item \term{Weight penalty.} Apply the ridge idea to all connection weights, leaving biases unpenalized. For layer weight matrices \(\modelvar{W_k}\), minimize
+\[
+\hat L_n(\theta)+\lambda\sum_k\sum_{i,j}(W_k)_{ij}^2.
+\]
+\item \term{Training duration.} Save predictions after each epoch. Validation loss may start rising while training loss keeps falling.
+\end{itemize}
+Choose the architecture, penalty and stopping point using validation loss. Reserve the test set for the final comparison.
+\end{frame}
+
+\begin{frame}{4.5\quad Early Stopping}
 \term{Learning curves} track training and validation loss after each epoch.
 \par\smallskip
 {\centering
@@ -269,6 +544,53 @@ Compared with a \term{full batch}, a minibatch takes less work per step but give
 
 \smallskip
 \term{Early stopping.} Save the parameters at each new validation minimum. After several epochs without improvement, restore the best set and evaluate it once on the independent test set.
+\end{frame}
+
+\begin{frame}{4.6\quad Experiment: Can a Network Enclose a Disk?}
+In \href{https://playground.tensorflow.org/}{TensorFlow Playground}, choose the circle classification data. Use only the two raw coordinates \(\modelvar{x_1,x_2}\), zero noise and a fixed learning rate. The inner disk and outer ring have different labels.
+\par\medskip
+\begin{enumerate}
+\item \textbf{Start with no hidden layer.} Train the model. Can a straight boundary enclose the inner disk?
+\item \textbf{Add one hidden layer of four units.} Choose a linear activation. Predict what will happen to the boundary before starting training.
+\item \textbf{Switch to ReLU.} Inspect the four feature plots. Which edges of the decision boundary can you trace back to individual units?
+\item \textbf{Double the width.} Keep the same data and training duration. Compare the boundary and held-out loss across several initializations.
+\end{enumerate}
+\medskip
+\courseexample{Interpretation.} Each ReLU can introduce a bend. Combining several bends lets the classifier surround a region.
+\end{frame}
+
+\begin{frame}{4.7\quad How Four ReLUs Enclose a Region}
+\small
+\courseexample{A boundary we can calculate.} Take two inputs and four hidden units. With ReLU activation \(\modelvar{h}\), each pair measures distance from one axis.
+\[
+h(x_1)+h(-x_1)=|x_1|,\qquad h(x_2)+h(-x_2)=|x_2|.
+\]
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.55\textwidth}
+Give every hidden unit output weight \(\modelvar{-1}\) and set the output bias to one. The score is
+\[
+z=1-|x_1|-|x_2|.
+\]
+A sigmoid gives probability at least \(\modelvar{0.5}\) when \(\modelvar{z\ge0}\). This selects the shaded diamond.
+\begin{itemize}
+\item At \(\modelvar{(0.2,0.3)}\), the score is \(\modelvar{0.5}\).
+\item At \(\modelvar{(0.8,0.6)}\), the score is \(\modelvar{-0.4}\).
+\end{itemize}
+\end{column}
+\begin{column}{.42\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.65,font=\scriptsize]
+\filldraw[fill=SessionTealLight,draw=SessionTeal,thick] (0,1)--(1,0)--(0,-1)--(-1,0)--cycle;
+\draw[flow](-1.35,0)--(1.4,0) node[right]{\(x_1\)};
+\draw[flow](0,-1.25)--(0,1.25) node[above]{\(x_2\)};
+\foreach \v in {-1,1}{
+\node[below] at (\v,0){\(\v\)};
+\node[left] at (0,\v){\(\v\)};}
+\fill[SessionTeal] (.2,.3) circle (1.6pt) node[below right,inner sep=1pt]{\(+0.5\)};
+\fill[SessionRed] (.8,.6) circle (1.6pt) node[right]{\(-0.4\)};
+\end{tikzpicture}
+\end{column}
+\end{columns}
 \end{frame}
 
 % BEGIN MANAGED READINGS: week10_models
