@@ -147,29 +147,47 @@ Refitting on new samples separates a systematic miss from sensitivity to the sam
 \end{itemize}
 \end{frame}
 
-\begin{frame}{1.4\quad Ridge and Lasso}
-A penalty on coefficient size controls flexibility without removing features by hand.
+\begin{frame}{1.4\quad Ridge and Lasso (1/3): Why Penalize Coefficients?}
+Adding hinges can make the wage curve fit sample noise and vary across samples. Besides choosing \(\modelvar{K}\), how can we control flexibility while keeping all candidate features?
+\par\medskip
+Fix \(\modelvar{K}\) and write \(\modelvar{\theta=\theta^{(m)}}\) for Model \(\modelvar{m=K+1}\). Choose coefficients to minimize
 \[
-\hat\theta_\lambda=\argmin_\theta\ \frac1n\sum_{i=1}^{n}\big(y_i-f_\theta(x_i)\big)^2+\lambda\,\mathrm{pen}(\theta),
+\underbrace{\frac{1}{n}\sum_{i=1}^n \big[y_i-f_m(x_i;\theta)\big]^2}_{\text{training MSE}}
++\lambda\,\underbrace{P(\theta)}_{\text{penalty on slopes}},
 \qquad
-\mathrm{pen}(\theta)=\begin{cases}\sum_{j\ge1}\theta_j^2 & \text{ridge}\\ \sum_{j\ge1}|\theta_j| & \text{lasso}\end{cases}
+P(\theta)=
+\begin{cases}
+\sum_{j=1}^{K+1}\theta_j^2 & \text{ridge (squared }L_2\text{)},\\[3pt]
+\sum_{j=1}^{K+1}|\theta_j| & \text{lasso (}L_1\text{)}.
+\end{cases}
 \]
-\begin{columns}[T,totalwidth=\textwidth]
-\begin{column}{.5\textwidth}
-\small
-\begin{itemize}
-\item \(\modelvar{\lambda\ge0}\): the \term{penalty strength}; \(\modelvar{\lambda=0}\) is least squares. \term{Regularization}: a little bias for less variance.
-\item \term{Ridge} shrinks all slopes. \term{Lasso} can set some exactly to zero.
-\item Standardize features first, so the penalty treats them alike.
-\item The 14-year hinge drops out at \(\modelvar{\lambda\approx\MLlassoLambda}\).
+\begin{itemize}\small
+\item \(\modelvar{\lambda=0}\) gives least squares. Larger \(\modelvar{\lambda}\) puts more weight on the penalty and generally shrinks the coefficients more. We leave the intercept \(\modelvar{\theta_0}\) unpenalized.
+\item \term{Regularization} can reduce variance at the cost of some bias. Expected prediction error falls only if the variance reduction outweighs the increase in squared bias.
 \end{itemize}
-\end{column}
-\begin{column}{.48\textwidth}
-\centering
-\vspace{-1mm}
-\includegraphics[width=\linewidth]{figures/ml_lasso_path.pdf}
-\end{column}
-\end{columns}
+\end{frame}
+
+\begin{frame}{1.4\quad Ridge and Lasso (2/3): Why Can a Coefficient Be Zero?}
+\small
+Minimize training MSE over the shaded region of allowed pairs \(\modelvar{(\theta_1,\theta_2)}\).
+\par\smallskip
+{\centering\includegraphics[height=3.42cm]{figures/nn_penalty_geometry.pdf}\par}
+Both panels use the same training MSE contours. Moving out from least squares (black), the first contour to touch the region gives the best feasible fit (red).
+\begin{itemize}
+\item \term{Ridge} usually shrinks both slopes. At the rightmost point the tangent must be vertical.
+\item \term{Lasso} allows many contour slopes to touch the diamond’s right corner, where \(\modelvar{\theta_2=0}\). Contact inside an edge leaves both coefficients nonzero.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{1.4\quad Ridge and Lasso (3/3): When Does the Bend Disappear?}
+\small
+\courseexample{Wage prediction with one hinge.} Standardize \(\modelvar{x}\) and \(\modelvar{\max(0,x-\xi)}\) separately using training means and standard deviations. This puts their coefficients on comparable scales.
+\par\smallskip
+{\centering\includegraphics[width=.92\linewidth,height=3.5cm,keepaspectratio]{figures/nn_penalty_paths.pdf}\par}
+\begin{itemize}
+\item With ridge, \(\modelvar{\theta_2}\) initially rises even as \(\modelvar{\theta_1^2+\theta_2^2}\) falls. With lasso, \(\modelvar{\theta_2}\) reaches zero while \(\modelvar{\theta_1}\) is still positive. The wage curve becomes a straight line.
+\item Choose \(\modelvar{\lambda}\) for each method by minimizing validation or cross-validation MSE. Use the test set only for final evaluation.
+\end{itemize}
 \end{frame}
 
 \begin{frame}{2.1\quad From a Regression Line to One Neuron}
