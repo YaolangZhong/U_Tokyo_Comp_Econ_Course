@@ -60,7 +60,8 @@ The least-squares fit has one slope for all schooling levels.
 \end{column}
 \begin{column}{.47\textwidth}
 \centering
-\includegraphics[width=\linewidth]{figures/ml_conditional_mean.pdf}
+\includegraphics[width=.91\linewidth]{figures/ml_conditional_mean.pdf}
+\par\smallskip{\footnotesize The dashed line shows \(\modelvar{f(x)}\) from the simulated data-generating process (DGP).}
 \end{column}
 \end{columns}
 \par\medskip
@@ -99,17 +100,17 @@ The slope changes by \(\modelvar{\theta_2^{(2)}}\). One hinge gives a continuous
 \end{frame}
 
 \begin{frame}{1.2\quad From One Hinge to Model Complexity (1/2)}
-One hinge lets the slope change once. To allow changes at several schooling levels, choose \(\modelvar{K}\) distinct knots and add one feature for each.
+Choose \(\modelvar{K}\) distinct knots and add one hinge feature per knot. The \term{model number} is \(\modelvar{m=K+1}\) because Model 1 starts with no hinges.
 \[
-g_K(x;\beta^{(K)})=
-\beta_0^{(K)}+\beta_1^{(K)}x+
-\sum_{j=1}^{K}\beta_{j+1}^{(K)}\underbrace{\max(0,x-\xi_j)}_{\text{hinge at }\xi_j}.
+f_m(x;\theta^{(m)})=
+\theta_0^{(m)}+\theta_1^{(m)}x+
+\sum_{j=1}^{K}\theta_{j+1}^{(m)}\underbrace{\max(0,x-\xi_j)}_{\text{hinge at }\xi_j}.
 \]
-Here \(\modelvar{K}\) counts hinges. For each choice of \(\modelvar{K}\), we fit a separate vector \(\modelvar{\beta^{(K)}}\) of \(\modelvar{K+2}\) coefficients.
+The superscript \(\modelvar{(m)}\) identifies the model. Each model has its own vector \(\modelvar{\theta^{(m)}}\) of \(\modelvar{K+2}\) coefficients.
 \par\medskip
 \begin{itemize}
-\item \(\modelvar{K=0}\) gives Model 1, a straight line with a single slope.
-\item \(\modelvar{K=1}\) gives Model 2, with a slope change of \(\modelvar{\beta_2^{(1)}}\) at \(\modelvar{\xi_1}\).
+\item \(\modelvar{K=0}\) gives \textbf{Model 1}. With \(\modelvar{\theta^{(1)}}\), the fitted curve is a straight line.
+\item \(\modelvar{K=1}\) gives \textbf{Model 2}. With \(\modelvar{\theta^{(2)}}\), the slope changes by \(\modelvar{\theta_2^{(2)}}\) at the single knot \(\modelvar{\xi_1=\xi}\).
 \item Each additional hinge allows one more bend. With \(\modelvar{K}\) hinges the curve can have up to \(\modelvar{K+1}\) linear pieces.
 \end{itemize}
 \medskip
