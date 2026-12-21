@@ -44,57 +44,58 @@
 
 % ================================================================ 1. From linear regression to flexible prediction
 \begin{frame}{Recap: Predicting Wages from Schooling}
-\courseexample{Prediction problem.} For a worker with \(\modelvar{x}\) years of schooling, what log hourly wage \(\modelvar{Y}\) should we predict? Under squared loss, the target is the \term{conditional mean}.
+\courseexample{Prediction problem.} Given \(\modelvar{x}\) years of schooling, predict a worker's log hourly wage \(\modelvar{Y}\).
+\par\medskip
+\begin{columns}[c,totalwidth=\textwidth]
+\begin{column}{.51\textwidth}
+\textbf{Target.} Under squared loss, the best prediction is the population \term{conditional mean}
 \[
 f(x)=\E[Y\mid X=x].
 \]
-\vspace{-3mm}
-\begin{columns}[c,totalwidth=\textwidth]
-\begin{column}{.49\textwidth}
-\term{Linear regression} fits one straight line by least squares.
+\textbf{Model 1.} We approximate the unknown \(\modelvar{f(x)}\) with a \term{linear regression} model
 \[
-f_\theta(x)=\theta_0+\theta_1x.
+f_1(x;\theta^{(1)})=\theta_0^{(1)}+\theta_1^{(1)}x.
 \]
-An extra year changes predicted log pay by \(\modelvar{\theta_1}\) both from 10 to 11 years and from 16 to 17 years.
+The least-squares fit has one slope for all schooling levels.
 \end{column}
-\begin{column}{.49\textwidth}
+\begin{column}{.47\textwidth}
 \centering
-\includegraphics[width=.88\linewidth]{figures/ml_conditional_mean.pdf}
+\includegraphics[width=\linewidth]{figures/ml_conditional_mean.pdf}
 \end{column}
 \end{columns}
-\medskip
-\textbf{What if the slope is steeper at higher levels of schooling?}
+\par\medskip
+\textbf{How can the model capture a change in slope if \(\modelvar{f(x)}\) gets steeper?}
 \end{frame}
 
 \begin{frame}{1.1\quad Lines and Hinge Features}
-To let the slope change while keeping the prediction continuous, choose a point \(\modelvar{\xi}\) called a \term{knot}. The \term{hinge feature} counts years of schooling beyond it.
-\par\medskip
+Choose a \term{knot} \(\modelvar{\xi}\) and count only the years of schooling beyond it.
+\begin{itemize}
+\item For \(\modelvar{x\leq\xi}\), the new feature is zero.
+\item For \(\modelvar{x>\xi}\), each additional year increases the feature by one.
+\end{itemize}
+\medskip
+\textbf{Model 2.} Add the \term{hinge feature} and estimate all three coefficients from scratch.
+\[
+f_2(x;\theta^{(2)})=\theta_0^{(2)}+\theta_1^{(2)}x+\theta_2^{(2)}\max(0,x-\xi).
+\]
+\vspace{-3mm}
 \begin{columns}[c,totalwidth=\textwidth]
-\begin{column}{.46\textwidth}
+\begin{column}{.42\textwidth}
 \centering
 \includegraphics[width=\linewidth]{figures/ml_hinge_fit.pdf}
 \end{column}
-\begin{column}{.52\textwidth}
+\begin{column}{.56\textwidth}
 \small
-\textbf{Model 1. Linear regression}
+\textbf{Slope of Model 2}
 \[
-f_\theta(x)=\theta_0+\theta_1x.
+\begin{cases}
+\theta_1^{(2)} & x<\xi,\\[2pt]
+\theta_1^{(2)}+\theta_2^{(2)} & x>\xi.
+\end{cases}
 \]
-One fixed slope \(\modelvar{\theta_1}\) for all schooling levels.
-\par\medskip
-\textbf{Model 2. Add a hinge with coefficient \(\modelvar{\theta_2}\)}
-\[
-f_\theta(x)=\theta_0+\theta_1x+\theta_2\max(0,x-\xi).
-\]
-\vspace{-5mm}
-\begin{itemize}
-\item Below \(\modelvar{\xi}\), the feature is zero. The slope is \(\modelvar{\theta_1}\).
-\item Above \(\modelvar{\xi}\), the feature grows one-for-one with \(\modelvar{x}\). The slope is \(\modelvar{\theta_1+\theta_2}\).
-\end{itemize}
+The slope changes by \(\modelvar{\theta_2^{(2)}}\). One hinge gives a continuous \term{piecewise linear} approximation to \(\modelvar{f(x)}\).
 \end{column}
 \end{columns}
-\medskip
-\small With \(\modelvar{\xi}\) fixed, Model 2 is \term{piecewise linear} in \(\modelvar{x}\) and linear in the coefficients.
 \end{frame}
 
 \begin{frame}{1.2\quad Overfitting}
