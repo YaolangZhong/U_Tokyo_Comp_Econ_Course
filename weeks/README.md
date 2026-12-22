@@ -133,7 +133,8 @@
 
 - **Lecture**
 
-    - Materials to be announced.
+    - [Introduction to Feedforward Neural Networks](week_10/lecture/slides/pdf/Model_Choices_and_Training_Methods.pdf)
+    - [TensorFlow Playground walkthrough (1 min 43 sec)](https://yaolangzhong.github.io/U_Tokyo_Comp_Econ_Course/downloads/week_10/lecture/TensorFlow_Playground.mp4)
 
 - **Lab**
 
