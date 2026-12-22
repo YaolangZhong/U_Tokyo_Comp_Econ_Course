@@ -1,0 +1,145 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{default}
+\usepackage{algorithm,algorithmic}
+\usepackage{caption}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage{natbib}
+\hypersetup{
+    colorlinks=true,
+    citecolor=blue
+}
+\bibliographystyle{aer}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{parskip}
+\usepackage{float}
+\usepackage{alphabeta}
+\usepackage{multirow,array}
+\usepackage{subfig}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathabx}
+\usepackage{caption}
+\usepackage{pifont} %cross: \ding{55}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\setbeamertemplate{caption}[numbered]
+
+
+% \AtBeginSection[]{
+%   \begin{frame}[plain]{Outline}
+%     \tableofcontents[currentsection,hideothersubsections]
+%   \end{frame}
+% }
+
+\usefonttheme{professionalfonts}
+% remove the navigation symbols in the bottom of the slides
+\setbeamertemplate{navigation symbols}{}
+% command to add red underline to text
+\usepackage{ulem}
+% \newcommand\reduline{\bgroup\markoverwith
+% % \rule[raise]{width}{thickness}, raise means the distance of underline to the text
+% {\textcolor{red}{\rule[-0.5ex]{2pt}{1pt}}}\ULon}
+
+\makeatletter
+\g@addto@macro\normalsize{%
+    \setlength\belowdisplayskip{-0pt}
+}
+
+\makeatletter
+
+\makeatother
+\setbeamertemplate{footline}[frame number]
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\setbeamertemplate{navigation symbols}{}
+
+\title{Git for Research}
+\author{Yaolang Zhong}
+
+\institute{University of Tokyo\\
+  \small \texttt{\href{mailto:yaolang.zhong@e.u-tokyo.ac.jp}{yaolang.zhong@e.u-tokyo.ac.jp}}}
+\date{\today}
+
+\begin{document}
+
+% --- Title ---
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{Git}
+\begin{frame}{Git install}
+\begin{itemize}
+  \item macos: first, \href{https://brew.sh/}{install Homebrew}
+  
+\end{itemize}
+\end{frame}
+
+
+% ------------------------------------------------
+\begin{frame}{Why version control for research?}
+\small
+\begin{itemize}
+  \item Replication and transparency: journals increasingly ask for clean replication packages.
+  \item Collaboration without chaos: avoid \texttt{final\_final\_with\_comments.tex}.
+  \item One canonical folder; full history lives inside \texttt{.git}.
+  \item Reproducible snapshots (commits) with messages; easy rollback and branching.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Git structure}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figures/git_structure.png}
+    \caption[Git structure]{Git structure. Reference: Jes\'us Fern\'andez-Villaverde, \emph{Courses on Computation}, chapter on Git; \textcopyright\ Software Carpentry, license.}
+    \label{fig:git-structure}
+  \end{figure}
+\end{frame}
+
+
+
+% ------------------------------------------------
+\begin{frame}{A minimal collaboration loop}
+\small
+\begin{enumerate}
+  \item \texttt{git pull} to start from the latest remote state.
+  \item Edit, \texttt{git add}, \texttt{git commit -m "..."}.
+  \item \texttt{git push} to share.
+  \item Repeat; handle conflicts when they arise.
+\end{enumerate}
+\end{frame}
+
+
+
+\begin{frame}{References \& Further Reading}
+\small
+\begin{itemize}
+  \item \href{https://www.sas.upenn.edu/~jesusfv/Chapter_HPC_5_Git.pdf}
+        {Jes\'us Fern\'andez-Villaverde, Courses on Computation, chapter on Git (PDF).}
+  \item \href{https://www.youtube.com/watch?v=i_23KUAEtUM}
+        {Using Git with Visual Studio Code, Official Beginner Tutorial (Youtube video)}
+    \item \href{https://code.visualstudio.com/docs/sourcecontrol/overview}
+        {Using Git with Visual Studio Code, Official Beginner Tutorial (Webpage)}
+  \item \href{https://www.youtube.com/playlist?list=PL-osiE80TeTuRUfjRe54Eea17-YfnOOAx}
+        {Git Tutorials by Corey Schafer (Youtube playlist)}
+\end{itemize}
+\end{frame}
+
+
+
+% mac: Command + Shift + .
+
+% git status
+
+% echo "init" > README.md
+% touch README.md
+% printf "*.csv\n*.tmp\n" > .gitignore
+
+
+
+\end{document}

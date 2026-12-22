@@ -1,5 +1,5 @@
-# Value Functions and Dynamic Programming
+# Policy Evaluation: Job Search and Consumption–Saving
 
 [Open the notebook in Colab](https://colab.research.google.com/github/YaolangZhong/U_Tokyo_Comp_Econ_Course/blob/main/weeks/week_02/lab/starter/value_functions.ipynb)
 
-Use Lab 1's models to implement the Week 2 lecture: discounted returns, policy evaluation, the Bellman equation, value iteration, and backward induction. The [starter folder](starter/) contains the notebook, companion script, and local setup instructions.
+Build two models, simulate a policy, and compute its value. Two coding exercises change the job-search acceptance threshold and the saving target. The [starter folder](starter/) contains the notebook, companion script, and local setup instructions.
