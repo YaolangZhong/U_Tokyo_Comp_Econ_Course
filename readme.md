@@ -21,7 +21,7 @@ International Academic Research Building, Seminar Room 514.
 
 The [syllabus](weeks/README.md) lists each week with **Lecture**, **Lab**, and **Homework** subsections. Click a topic title to open its slides or related materials. Slides are named by topic, allowing a topic to continue across sessions.
 
-[Start with Week 1](weeks/week_01/README.md): course introduction, Markov decision processes, Git, Python, an online notebook, and setup homework.
+[Start with Week 1](weeks/week_01_markov_decision_processes/README.md): course introduction, Markov decision processes, Git, Python, an online notebook, and setup homework.
 
 Notebooks can be read on GitHub, downloaded for VS Code, or opened in Colab through their links. Homework instructions are provided in separate slide decks.
 

@@ -1,0 +1,505 @@
+% Topic content; common layout lives in the shared course preamble.
+\newcommand{\CourseTemplatePath}{../../../templates/slides/}
+\input{\CourseTemplatePath course_preamble.tex}
+\title[Q Functions, Optimality, and VFI]{Lecture: Q Functions, Optimality,\newline and Value Function Iteration}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\Aset}{\mathcal A}
+\tikzset{valueState/.style={draw=SessionTeal,fill=SessionTealLight,rounded corners=1mm,minimum width=15mm,minimum height=9mm,align=center},valueFlow/.style={-{Stealth[length=2mm]},draw=SessionCharcoal,line width=.8pt},stateCircle/.style={circle,draw=SessionTeal,fill=white,minimum size=6mm,inner sep=1pt},actionCircle/.style={circle,draw=SessionTeal,fill=SessionTeal,minimum size=3mm,inner sep=0pt}}
+% The maze geometry and reward convention match the Week 1 example.
+\definecolor{ValueMazeWall}{HTML}{928580}
+\definecolor{MazeStartFill}{HTML}{F5DEA2}
+\definecolor{MazeGoalFill}{HTML}{B5DDD5}
+\newcommand{\ValueMazeBase}{%
+  \fill[white] (0,0) rectangle (9,6);
+  \fill[MazeStartFill] (0,3) rectangle +(1,1);
+  \fill[MazeGoalFill] (8,5) rectangle +(1,1);
+  \foreach \x/\y in {2/2,2/3,2/4,7/3,7/4,7/5,5/1}
+    \fill[ValueMazeWall] (\x,\y) rectangle +(1,1);
+  \draw[SessionLine,line width=.3pt,step=1] (0,0) grid (9,6);
+  \draw[SessionCharcoal,line width=.7pt] (0,0) rectangle (9,6);
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (0.09,5.92) {1};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (1.09,5.92) {2};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (2.09,5.92) {3};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (3.09,5.92) {4};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (4.09,5.92) {5};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (5.09,5.92) {6};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (6.09,5.92) {7};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (8.09,5.92) {8};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (0.09,4.92) {9};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (1.09,4.92) {10};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (3.09,4.92) {11};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (4.09,4.92) {12};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (5.09,4.92) {13};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (6.09,4.92) {14};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (8.09,4.92) {15};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (0.09,3.92) {16};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (1.09,3.92) {17};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (3.09,3.92) {18};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (4.09,3.92) {19};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (5.09,3.92) {20};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (6.09,3.92) {21};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (8.09,3.92) {22};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (0.09,2.92) {23};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (1.09,2.92) {24};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (3.09,2.92) {25};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (4.09,2.92) {26};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (5.09,2.92) {27};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (6.09,2.92) {28};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (7.09,2.92) {29};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (8.09,2.92) {30};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (0.09,1.92) {31};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (1.09,1.92) {32};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (2.09,1.92) {33};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (3.09,1.92) {34};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (4.09,1.92) {35};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (6.09,1.92) {36};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (7.09,1.92) {37};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (8.09,1.92) {38};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (0.09,0.92) {39};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (1.09,0.92) {40};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (2.09,0.92) {41};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (3.09,0.92) {42};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (4.09,0.92) {43};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (5.09,0.92) {44};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (6.09,0.92) {45};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (7.09,0.92) {46};
+  \node[anchor=north west,inner sep=0pt,font=\sffamily\fontsize{6}{6}\selectfont,text=SessionMuted!65] at (8.09,0.92) {47};
+}
+\newcommand{\MazeLegend}{%
+\par\smallskip{\scriptsize
+\tikz[baseline=-.5ex]\draw[SessionLine,fill=MazeStartFill] (0,0) rectangle (.22,.16);\ Start (16)\qquad
+\tikz[baseline=-.5ex]\draw[SessionLine,fill=MazeGoalFill] (0,0) rectangle (.22,.16);\ Goal (8)}
+}
+
+% Centered arrows overlay cell text, matching the continuation diagram.
+\newcommand{\MazePolicyPath}{%
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (0.5,3.5) -- (0.5,2.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (0.5,2.5) -- (0.5,1.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (0.5,1.5) -- (1.5,1.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (1.5,1.5) -- (2.5,1.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (2.5,1.5) -- (3.5,1.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (3.5,1.5) -- (3.5,2.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (3.5,2.5) -- (3.5,3.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (3.5,3.5) -- (4.5,3.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (4.5,3.5) -- (5.5,3.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (5.5,3.5) -- (6.5,3.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (6.5,3.5) -- (6.5,2.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (6.5,2.5) -- (7.5,2.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (7.5,2.5) -- (8.5,2.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (8.5,2.5) -- (8.5,3.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (8.5,3.5) -- (8.5,4.5);
+  \draw[valueFlow,draw=CourseVariableColor,shorten <=2pt,shorten >=2pt] (8.5,4.5) -- (8.5,5.5);
+}
+
+% Concrete deterministic policy and its undiscounted, terminating values.
+\newcommand{\MazePolicy}{%
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,5.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,5.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,5.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (2.5,5.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,5.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,5.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,5.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,5.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,4.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,4.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,4.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,4.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,4.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,4.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,4.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,3.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,3.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,3.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,3.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,3.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,3.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,3.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,2.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,2.5) {D};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,2.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,2.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,2.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,2.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (7.5,2.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,2.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,1.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,1.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (2.5,1.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,1.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,1.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,1.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (7.5,1.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,1.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,0.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,0.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (2.5,0.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,0.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,0.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,0.5) {R};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,0.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (7.5,0.5) {U};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,0.5) {U};
+}
+\newcommand{\MazePolicyValues}{%
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,5.5) {0};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,5.5) {-14};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,5.5) {-13};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (2.5,5.5) {-12};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,5.5) {-11};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,5.5) {-10};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,5.5) {-9};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,5.5) {-8};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,4.5) {-15};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,4.5) {-14};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,4.5) {-10};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,4.5) {-9};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,4.5) {-8};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,4.5) {-7};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,4.5) {-1};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,3.5) {-16};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,3.5) {-15};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,3.5) {-9};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,3.5) {-8};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,3.5) {-7};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,3.5) {-6};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,3.5) {-2};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,2.5) {-15};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,2.5) {-14};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,2.5) {-10};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,2.5) {-7};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,2.5) {-6};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,2.5) {-5};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (7.5,2.5) {-4};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,2.5) {-3};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,1.5) {-14};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,1.5) {-13};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (2.5,1.5) {-12};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,1.5) {-11};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,1.5) {-8};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,1.5) {-6};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (7.5,1.5) {-5};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,1.5) {-4};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (0.5,0.5) {-15};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (1.5,0.5) {-14};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (2.5,0.5) {-13};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (3.5,0.5) {-12};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (4.5,0.5) {-9};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (5.5,0.5) {-8};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (6.5,0.5) {-7};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (7.5,0.5) {-6};
+\node[font=\sffamily\large,text=SessionMuted!55,inner sep=0pt] at (8.5,0.5) {-5};
+}
+
+\begin{document}
+\makecoursetitle
+
+\begin{frame}{Lecture Overview}
+\begin{itemize}
+\item \textbf{From a Fixed Policy to Policy Improvement}
+  \begin{itemize}\item State values, state-action values, and the maze example\item Greedy choices and the policy improvement theorem\end{itemize}
+\item \textbf{Optimality and the Bellman Equation}
+  \begin{itemize}\item The principle of optimality and next-state subproblems\item The Bellman operator and an optimality criterion\end{itemize}
+\item \textbf{Value Function Iteration}
+  \begin{itemize}\item Synchronous updates and convergence\item Stopping errors and policy recovery\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Recap: Computing the Value Function of a Given Policy}
+\small
+Consider a specific deterministic policy \(\modelvar{\sigma}\).
+\begin{columns}[c]
+\begin{column}{.60\textwidth}
+\begin{figure}\centering
+\begin{tikzpicture}[x=.76cm,y=.76cm]
+\ValueMazeBase\MazePolicy\MazePolicyPath
+\end{tikzpicture}\MazeLegend
+\caption{Actions and path under \(\sigma\).}
+\end{figure}
+\end{column}
+\begin{column}{.37\textwidth}
+\begin{itemize}
+\item U: up; D: down;\\L: left; R: right.
+\item Each move gives \(\modelvar{-1}\), including entry into cell 8.
+\item Set \(\modelvar{\beta=1}\) for simplicity.
+\item Following this policy reaches cell 8 from every free cell.
+\end{itemize}
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{Recap: Computing the Value Function of a Given Policy}
+\small
+With \(\modelvar{\beta=1}\), compute values backward from cell 8, following the actions of \(\modelvar{\sigma}\).
+\begin{columns}[c]
+\begin{column}{.60\textwidth}
+\begin{figure}\centering
+\begin{tikzpicture}[x=.76cm,y=.76cm]
+\ValueMazeBase\MazePolicyValues\MazePolicyPath
+\end{tikzpicture}\MazeLegend
+\caption{Values and path under \(\sigma\).}
+\end{figure}
+\end{column}
+\begin{column}{.37\textwidth}
+\(\modelvar{V^\sigma(8)=0}\). For every other cell,
+\[V^\sigma(s)=-1+V^\sigma(s').\]
+\begin{align*}
+V^\sigma(15)&=-1+0=-1,\\
+V^\sigma(22)&=-1+(-1)=-2,\\
+V^\sigma(30)&=-1+(-2)=-3.
+\end{align*}
+Continuing backward gives \(\modelvar{V^\sigma(16)=-16}\).
+\par\smallskip
+Each value is minus the number of moves to cell 8 under \(\modelvar{\sigma}\).
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{From State Values to Action Values}
+\small
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+The \term{state value function} \(\modelvar{V^\sigma(s)}\): follow the deterministic policy \(\modelvar{\sigma}\) now and afterward.
+\[
+V^\sigma(s)=
+\underbrace{r\bigl(s,\sigma(s)\bigr)}_{\text{Immediate reward}}
++\underbrace{\beta\,\E\!\left[V^\sigma(s')\mid s,\ a=\sigma(s)\right]}_{\text{Discounted continuation value}}.
+\]
+\par\smallskip
+The \term{state-action value function} \(\modelvar{Q^\sigma(s,a)}\): choose \(\modelvar{a}\) now, then follow \(\modelvar{\sigma}\).
+\[
+Q^\sigma(s,a)=
+\underbrace{r(s,a)}_{\text{Immediate reward}}
++\underbrace{\beta\,\E\!\left[V^\sigma(s')\mid s,a\right]}_{\text{Discounted continuation value}}.
+\]
+The first action \(\modelvar{a}\) need not be the action selected by \(\modelvar{\sigma}\).
+\par\smallskip
+If the first action also follows \(\modelvar{\sigma}\), then
+\begin{align*}
+\text{Deterministic:}\quad V^\sigma(s)&=Q^\sigma(s,\sigma(s)),\\[2pt]
+\text{Randomized:}\quad V^\sigma(s)&=\sum_{a\in\Aset(s)}\Pr\{\sigma(s)=a\}\,Q^\sigma(s,a).
+\end{align*}
+\end{frame}
+
+\begin{frame}{Example: Comparing First Actions}
+\small
+At cell 25, \(\modelvar{\sigma(25)=\mathrm U}\). Compare U and R, then follow \(\modelvar{\sigma}\).
+\begin{columns}[c]
+\begin{column}{.58\textwidth}
+\begin{figure}\centering
+\begin{tikzpicture}[x=.71cm,y=.71cm]
+\ValueMazeBase
+\fill[CourseVariableColor!20] (3.01,2.01) rectangle (3.99,2.99);
+\node[anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{6}{6}\selectfont,text=CourseVariableColor] at (3.09,2.92) {25};
+\MazePolicyValues
+\MazePolicyPath
+\foreach \x/\y/\u/\v in {3/2/4/2,4/2/5/2,5/2/6/2}
+ \draw[valueFlow,draw=SessionRed,shorten <=2pt,shorten >=2pt] (\x+.5,\y+.5)--(\u+.5,\v+.5);
+\end{tikzpicture}\MazeLegend
+\caption{Policy path and shortcut from cell 25.}
+\end{figure}
+\end{column}
+\begin{column}{.40\textwidth}
+\textcolor{CourseVariableColor}{\textbf{Up to cell 18:}}
+\[Q^\sigma(25,\mathrm U)=-1-9=-10.\]
+\textcolor{SessionRed}{\textbf{Right to cell 26:}}
+\[Q^\sigma(25,\mathrm R)=-1-7=-8.\]
+\par\medskip
+The policy chooses U, so \(\modelvar{V^\sigma(25)=-10}\).
+\par\smallskip
+Choosing R first gives a higher return.
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{Greedy Policy Improvement}
+\small
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+For a given policy \(\modelvar{\sigma}\), let \(\modelvar{V^\sigma}\) and \(\modelvar{Q^\sigma}\) denote its state and state--action value functions. At a particular state \(\modelvar{s}\), a greedy \term{policy improvement step} defines the new policy \(\modelvar{\widetilde\sigma}\) by
+\[
+\widetilde a\in\argmax_{a\in\Aset(s)}Q^\sigma(s,a),
+\qquad
+\widetilde\sigma(x)=
+\begin{cases}
+\widetilde a,&x=s,\\
+\sigma(x),&x\neq s.
+\end{cases}
+\]
+i.e., the new policy uses \(\modelvar{\widetilde a}\) at \(\modelvar{s}\) and keeps \(\modelvar{\sigma}\) at every other state.
+\par\medskip
+\term{Policy improvement theorem.} More generally, let \(\modelvar{\sigma}\) and \(\modelvar{\widetilde\sigma}\) be any two stationary deterministic policies. Assume \(\modelvar{|r(s,a)|\leq\bar r<\infty}\) for all feasible \(\modelvar{(s,a)}\), and \(\modelvar{0<\beta<1}\). If
+\[Q^\sigma(s,\widetilde\sigma(s))\geq V^\sigma(s)\qquad\forall s\in\Sset,\]
+then
+\[V^{\widetilde\sigma}(s)\geq V^\sigma(s)\qquad\forall s\in\Sset.\]
+If, at every state \(\modelvar{s}\), taking \(\modelvar{\widetilde\sigma(s)}\) once and then following \(\modelvar{\sigma}\) is no worse than following \(\modelvar{\sigma}\) throughout, then following \(\modelvar{\widetilde\sigma}\) at every step is also no worse.
+\end{frame}
+
+\begin{frame}{The Principle of Optimality}
+\small
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+Let \(\modelvar{\sigma^*}\) be an \term{optimal policy}, with associated values
+\[V^*(s)=V^{\sigma^*}(s)=\max_\sigma V^\sigma(s),\qquad
+Q^*(s,a)=Q^{\sigma^*}(s,a).\]
+\term{Principle of optimality:} an optimal policy must also be optimal for every remaining \textbf{subproblem}. After reaching \(\modelvar{s'}\), the same \(\modelvar{\sigma^*}\) solves the remaining problem starting at \(\modelvar{s'}\), with value \(\modelvar{V^*(s')}\).
+\par\smallskip
+\textbf{1. Fix the first action \(\modelvar{a}\).} Receive \(\modelvar{r(s,a)}\), then solve the next-state subproblem optimally. Averaging over possible next states gives
+\[Q^*(s,a)=r(s,a)+\beta\E[V^*(s')\mid s,a].\]
+\textbf{2. Choose the best first action.} The optimal policy \(\modelvar{\sigma^*}\) attains the maximum:
+\[V^*(s)=Q^*(s,\sigma^*(s))=\max_{a\in\Aset(s)}Q^*(s,a).\]
+Substituting the first equation into the second gives the \term{Bellman optimality equation}:
+\[V^*(s)=\max_{a\in\Aset(s)}\{r(s,a)+\beta\E[V^*(s')\mid s,a]\}.\]
+\end{frame}
+
+\begin{frame}{Optimality in the Remaining Subproblems}
+\small
+Each dashed box starts a new subproblem at \(\modelvar{s'}\). The continuation of \(\modelvar{\sigma^*}\) solves it optimally, giving \(\modelvar{V^*(s')}\).
+\par\smallskip
+\begin{columns}[T]
+\begin{column}{.49\textwidth}\centering
+\(Q^*(s,a)=r(s,a)+\beta\E[V^*(s')\mid s,a]\)
+\begin{figure}\centering
+\begin{tikzpicture}[x=1cm,y=.8cm,font=\sffamily\footnotesize]
+\node[actionCircle,label={above:\((s,a)\)}] (a) at (0,0) {};
+\foreach \i/\x in {1/-1.35,2/1.35}{
+ \draw[draw=SessionTeal!55,dashed,rounded corners=3pt] (\x-.93,-.57) rectangle (\x+.93,-2.58);
+ \node[stateCircle] (s\i) at (\x,-1) {\(s'_\i\)};
+ \draw[valueFlow] (a)--(s\i);
+ \foreach \j/\dx in {1/-.55,2/.55}{
+  \node[actionCircle] (b\i\j) at (\x+\dx,-2.2) {};
+  \draw[valueFlow] (s\i)--(b\i\j);
+ }
+ \node[text=SessionTeal] at (\x,-1.72) {maximize};
+ \node[text=SessionMuted] at (\x,-2.87) {\(V^*(s'_\i)\)};
+}
+\node[text=SessionMuted] at (0,-.4) {average};
+\end{tikzpicture}
+\caption{Fix \(a\); continue optimally.}
+\end{figure}\end{column}
+\begin{column}{.49\textwidth}\centering
+\(V^*(s)=Q^*(s,\sigma^*(s))=\max_a Q^*(s,a)\)
+\begin{figure}\centering
+\begin{tikzpicture}[x=1cm,y=.8cm,font=\sffamily\footnotesize]
+\node[stateCircle] (s) at (0,0) {\(s\)};
+\foreach \i/\x in {1/-1.35,2/1.35}{
+ \node[actionCircle,label={right:\(a_\i\)}] (a\i) at (\x,-1) {};
+ \draw[valueFlow] (s)--(a\i);
+ \foreach \j/\dx in {1/-.55,2/.55}{
+  \node[stateCircle] (t\i\j) at (\x+\dx,-2.2) {};
+  \draw[valueFlow] (a\i)--(t\i\j);
+ }
+}
+\node[text=SessionTeal] at (0,-.55) {maximize};
+\node[text=SessionMuted] at (0,-2.87) {average \(V^*(s')\) for each action};
+\end{tikzpicture}
+\caption{Choose the best first action.}
+\end{figure}\end{column}\end{columns}
+\footnotesize Adapted from Sutton and Barto (2018), Figure 3.4; branches show possible next states.
+\end{frame}
+
+\begin{frame}{The Bellman Optimality Operator}
+\small
+The Bellman equation characterizes \(\modelvar{V^*}\), but \(\modelvar{V^*}\) is still unknown. To compute it, start with a candidate continuation-value function \(\modelvar{V}\).
+\par\medskip
+The \term{Bellman optimality operator} \(\modelvar{T}\) maps \(\modelvar{V}\) to an updated value function \(\modelvar{TV}\):
+\[(TV)(s)=\max_{a\in\Aset(s)}\{r(s,a)+\beta\E[V(s')\mid s,a]\}.\]
+At each state, evaluate each first action using \(\modelvar{V}\) for the continuation, then keep the highest value.
+\par\medskip
+At the optimal value, the update changes nothing:
+\[TV^*=V^*.\]
+Thus \(\modelvar{V^*}\) is a \term{fixed point} of \(\modelvar{T}\).
+\par\medskip
+This suggests repeated updates, \(\modelvar{V_{k+1}=TV_k}\). We need to establish that they converge to \(\modelvar{V^*}\), regardless of the initial guess \(\modelvar{V_0}\).
+\end{frame}
+
+\begin{frame}{Convergence of Bellman Updates}
+\small
+To justify repeated updates, compare how \(\modelvar{T}\) transforms two candidate value functions \(\modelvar{V_1,V_2}\). Their largest difference across states is
+\[\|V_1-V_2\|_\infty=\max_s|V_1(s)-V_2(s)|.\]
+Averaging cannot increase this difference; discounting multiplies it by \(\modelvar{\beta}\). Maximizing over actions preserves the bound:
+\[\|TV_1-TV_2\|_\infty\leq\beta\|V_1-V_2\|_\infty,\qquad 0<\beta<1.\]
+This is the \term{contraction property}: the largest difference after an update is at most \(\modelvar{\beta}\) times its previous size.
+\par\medskip
+The contraction mapping theorem therefore gives:
+\begin{itemize}
+\item \textbf{A unique solution.} \(\modelvar{V^*}\) is the only fixed point of \(\modelvar{T}\), hence the only solution to the Bellman optimality equation.
+\item \textbf{Convergence.} Starting from any \(\modelvar{V_0}\), the updates \(\modelvar{V_{k+1}=TV_k}\) satisfy
+\[\|V_k-V^*\|_\infty\leq\beta^k\|V_0-V^*\|_\infty\longrightarrow0.\]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{An Optimality Criterion}
+\small
+For a given policy \(\modelvar{\sigma}\), use its values \(\modelvar{V^\sigma}\) and \(\modelvar{Q^\sigma}\) to determine whether it is optimal.
+\par\medskip
+The \term{one-step deviation principle} states:
+\[\sigma(s)\in\argmax_{a\in\Aset(s)}Q^\sigma(s,a)\quad\forall s
+\quad\Longleftrightarrow\quad V^\sigma=V^*.\]
+A policy is optimal exactly when no change of the first action improves the return at any state, with \(\modelvar{\sigma}\) followed afterward.
+\par\medskip
+If this condition holds, then
+\[V^\sigma(s)=\max_{a\in\Aset(s)}Q^\sigma(s,a)=(TV^\sigma)(s).\]
+Thus \(\modelvar{V^\sigma}\) is a fixed point of \(\modelvar{T}\). Uniqueness implies \(\modelvar{V^\sigma=V^*}\).
+\par\medskip
+Once \(\modelvar{V^*}\) is known, recover an optimal policy by
+\[\sigma^*(s)\in\argmax_{a\in\Aset(s)}\{r(s,a)+\beta\E[V^*(s')\mid s,a]\}.\]
+\end{frame}
+
+\begin{frame}{Value Function Iteration (VFI) Algorithm}
+\small
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\begin{enumerate}
+\setcounter{enumi}{-1}
+\item \textbf{Input.} State set \(\modelvar{\Sset}\), feasible actions \(\modelvar{\Aset(s)}\), rewards \(\modelvar{r(s,a)}\), transition probabilities \(\modelvar{P(s'\mid s,a)}\), discount factor \(\modelvar{\beta}\), and target value error \(\modelvar{\varepsilon>0}\).
+\item \textbf{Initialize.} Set \(\modelvar{k=0}\) and \(\modelvar{V_0(s)=0}\) for every \(\modelvar{s\in\Sset}\).
+\item \textbf{Compute action values.} For every \(\modelvar{s\in\Sset}\) and \(\modelvar{a\in\Aset(s)}\), compute
+\[Q_k(s,a)=r(s,a)+\beta\sum_{s'\in\Sset}P(s'\mid s,a)V_k(s').\]
+Use the same \(\modelvar{V_k}\) for all states and actions.
+\item \textbf{Update state values.} For every \(\modelvar{s\in\Sset}\), compute
+\[V_{k+1}(s)=\max_{a\in\Aset(s)}Q_k(s,a).\]
+Store \(\modelvar{V_{k+1}}\) separately; keep \(\modelvar{V_k}\) for the stopping check.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{VFI Algorithm (continued)}
+\small
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\begin{enumerate}
+\setcounter{enumi}{3}
+\item \textbf{Measure the update.} Compute the \term{Bellman residual}:
+\[d_k=\max_{s\in\Sset}|V_{k+1}(s)-V_k(s)|.\]
+\item \textbf{Check the tolerance.}
+\begin{itemize}
+\item If \(\modelvar{d_k>(1-\beta)\varepsilon}\), set \(\modelvar{k\leftarrow k+1}\) and return to \textbf{Step 2}.
+\item Otherwise, continue to \textbf{Step 6}.
+\end{itemize}
+\item \textbf{Extract the policy.} For every \(\modelvar{s\in\Sset}\), select
+\[\widehat\sigma(s)\in\argmax_{a\in\Aset(s)}Q_k(s,a).\]
+Use a fixed action order to break ties.
+\item \textbf{Return and stop.} Output
+\[\widehat V=V_k,\qquad\widehat\sigma.\]
+The returned value is the one used to compute \(\modelvar{Q_k}\) and satisfies \(\modelvar{\|\widehat V-V^*\|_\infty\leq\varepsilon}\).
+\end{enumerate}
+\end{frame}
+
+% BEGIN MANAGED READINGS: week3_vfi
+\begin{frame}{References and Further Reading}
+\coursereading{1}
+  {Richard S. Sutton and Andrew G. Barto (2018), Reinforcement Learning: An Introduction. 2nd ed. MIT Press. [Book]}
+  {https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf}
+  {\begin{itemize}
+\item \href{https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf\#page=69}{Chapter 3: Finite Markov Decision Processes}
+\item \href{https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf\#page=95}{Chapter 4: Dynamic Programming}
+\end{itemize}}
+\coursereading{2}
+  {Thomas J. Sargent and John Stachurski, QuantEcon. [Online lectures]}
+  {https://quantecon.org/lectures/}
+  {\begin{itemize}
+\item \href{https://tools-techniques.quantecon.org/discrete_dp.html\#the-bellman-equation-and-the-principle-of-optimality}{Discrete State Dynamic Programming — The Bellman Equation and the Principle of Optimality}
+\item \href{https://tools-techniques.quantecon.org/discrete_dp.html\#policy-function-iteration}{Discrete State Dynamic Programming — Policy Function Iteration}
+\item \href{https://tools-techniques.quantecon.org/discrete_dp.html\#value-function-iteration}{Discrete State Dynamic Programming — Value Function Iteration}
+\end{itemize}}
+\end{frame}
+% END MANAGED READINGS: week3_vfi
+\end{document}
