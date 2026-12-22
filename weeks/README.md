@@ -137,7 +137,7 @@
 
 - **Lab**
 
-    - Materials to be announced.
+    - [Machine learning notebooks (GitHub)](https://github.com/YaolangZhong/course-repo-demo/tree/main/ml)
 
 - **Homework**
 
