@@ -25,7 +25,7 @@ The [syllabus](weeks/README.md) lists each week with **Lecture**, **Lab**, and *
 
 Notebooks can be read on GitHub, downloaded for VS Code, or opened in Colab through their links. Homework instructions are provided in separate slide decks.
 
-See [Grading](grading.md) for replication requirements and the 15-minute presentation, and [References](bibliography/README.md) for books, online courses, lecture notes, websites, and papers.
+See [Grading](grading.md) for replication requirements and the 10–15-minute presentation, and [References](bibliography/README.md) for books, online courses, lecture notes, websites, and papers.
 
 ## Contact
 
